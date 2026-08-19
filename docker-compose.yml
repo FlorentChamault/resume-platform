@@ -2,7 +2,7 @@ services:
   nginx:
     image: nginx:1.27-alpine
     ports:
-      - "127.0.0.1:8080:80"
+      - "8085:80"
     volumes:
       - ./src/backoffice:/var/www/backoffice:ro
       - ./src/site:/var/www/site:ro
@@ -52,6 +52,3 @@ volumes:
 
 networks:
   default:
-  caddy_shared:
-    external: true
-    name: aintops-network
