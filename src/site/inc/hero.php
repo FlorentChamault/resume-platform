@@ -1,0 +1,36 @@
+	<!-- intro section
+   ================================================== -->
+   <section id="intro">
+
+   	<div class="intro-overlay"></div>
+
+   	<div class="intro-content">
+   		<div class="row">
+
+   			<div class="col-twelve">
+
+	   			<h5>Hello, World.</h5>
+	   			<h1>I'm <?= htmlspecialchars($profile->full_name ?? '') ?>.</h1>
+
+	   			<p class="intro-position">
+	   				<span><?= htmlspecialchars($profile->title ?? '') ?></span>
+					<span><?= htmlspecialchars($profile->title2 ?? '') ?></span><br>
+					<span><?= htmlspecialchars($profile->title3 ?? '') ?></span>
+	   			</p>
+
+	   			<a class="button stroke smoothscroll" href="#about" title="">More About Me</a>
+
+	   		</div>
+
+   		</div>
+   	</div> <!-- /intro-content -->
+
+   	<?php if (!empty($socials)): ?>
+   	<ul class="intro-social">
+   		<?php foreach ($socials as $social): ?>
+   		<li><a href="<?= htmlspecialchars($social['url']) ?>"><i class="fa <?= htmlspecialchars($social['icon']) ?>"></i></a></li>
+   		<?php endforeach; ?>
+   	</ul> <!-- /intro-social -->
+   	<?php endif; ?>
+
+   </section> <!-- /intro -->

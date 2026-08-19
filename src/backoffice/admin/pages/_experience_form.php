@@ -1,0 +1,85 @@
+<?php
+// $item = null (Add) ou un objet experience (Edit). $modal_id fourni par l'appelant.
+$is_edit = $item !== null;
+$achievements = [];
+if ($is_edit && !empty($item->description)) {
+    if (preg_match_all('/<li[^>]*>(.*?)<\/li>/is', html_entity_decode($item->description, ENT_QUOTES), $m)) {
+        $achievements = array_map('html_entity_decode', $m[1]);
+    }
+}
+if (empty($achievements)) {
+    $achievements = [''];
+}
+?>
+<div class="modal fade" id="<?= $modal_id ?>" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form method="post" enctype="multipart/form-data">
+        <div class="modal-header">
+          <h5 class="modal-title"><?= $is_edit ? 'Edit experience' : 'Add experience' ?></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <?php if ($is_edit): ?>
+          <input type="hidden" name="id_job" value="<?= $item->id_job ?>">
+          <?php endif; ?>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label" for="company_name_<?= $modal_id ?>">Company</label>
+              <input class="form-control" id="company_name_<?= $modal_id ?>" name="company_name" type="text" value="<?= htmlspecialchars($item->company_name ?? '') ?>" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="job_title_<?= $modal_id ?>">Job title</label>
+              <input class="form-control" id="job_title_<?= $modal_id ?>" name="job_title" type="text" value="<?= htmlspecialchars($item->job_title ?? '') ?>" required>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="form-label" for="start_date_<?= $modal_id ?>">Start date</label>
+              <input class="form-control" id="start_date_<?= $modal_id ?>" name="start_date" type="date" value="<?= htmlspecialchars($item->start_date ?? '') ?>">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="end_date_<?= $modal_id ?>">End date</label>
+              <input class="form-control end-date-input" id="end_date_<?= $modal_id ?>" name="end_date" type="date" value="<?= htmlspecialchars($item->end_date ?? '') ?>" <?= empty($item->end_date) && $is_edit ? 'disabled' : '' ?>>
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+              <div class="form-check">
+                <input class="form-check-input still-working-checkbox" type="checkbox" id="still_working_<?= $modal_id ?>" <?= empty($item->end_date) && $is_edit ? 'checked' : '' ?>>
+                <label class="form-check-label" for="still_working_<?= $modal_id ?>">Still working here</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="logo_<?= $modal_id ?>">Logo (optionnel<?= $is_edit ? ', laisser vide pour garder l\'actuel' : '' ?>)</label>
+            <input class="form-control" id="logo_<?= $modal_id ?>" name="logo" type="file" accept="image/*">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="history_<?= $modal_id ?>">Résumé de l'entreprise</label>
+            <textarea class="form-control" id="history_<?= $modal_id ?>" name="history" rows="2"><?= htmlspecialchars($item->history ?? '') ?></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Achievements</label>
+            <div class="achievement-list">
+              <?php foreach ($achievements as $achievement): ?>
+              <div class="input-group mb-2">
+                <input class="form-control" name="achievement[]" type="text" value="<?= htmlspecialchars($achievement) ?>" placeholder="Ex: Mise en place de la CI/CD">
+                <button class="btn btn-outline-danger remove-achievement" type="button">&times;</button>
+              </div>
+              <?php endforeach; ?>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary add-achievement">+ Ligne</button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-primary" name="save_experience"><?= $is_edit ? 'Enregistrer' : 'Ajouter' ?></button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,91 @@
+<?php
+$experiences = get_experiences();
+?>
+<div class="col-xl-12 col-lg-12">
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+            <h6 class="m-0 font-weight-bold text-primary">Experiences</h6>
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addExperience">+ Add experience</button>
+        </div>
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Logo</th>
+                        <th>Company</th>
+                        <th>Job Title</th>
+                        <th>Start Date</th>
+                        <th>End date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($experiences as $experience): ?>
+                    <tr id="experience_<?= $experience->id_job ?>">
+                        <td>
+                            <?php if (!empty($experience->logo_company)): ?>
+                            <img width="40" src="data:image/png;base64,<?= base64_encode($experience->logo_company) ?>" alt="">
+                            <?php endif; ?>
+                        </td>
+                        <td><?= htmlspecialchars($experience->company_name) ?></td>
+                        <td><?= htmlspecialchars($experience->job_title) ?></td>
+                        <td><?= htmlspecialchars($experience->start_date) ?></td>
+                        <td><?= htmlspecialchars($experience->end_date ?? 'Présent') ?></td>
+                        <td>
+                            <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#editExperience<?= $experience->id_job ?>">Edit</button>
+                            <button type="button" class="btn btn-outline-danger delete_experience" data-id="<?= $experience->id_job ?>">Delete</button>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<?php
+$item = null;
+$modal_id = 'addExperience';
+include '_experience_form.php';
+
+foreach ($experiences as $experience) {
+    $item = $experience;
+    $modal_id = 'editExperience' . $experience->id_job;
+    include '_experience_form.php';
+}
+?>
+
+<script>
+document.addEventListener('click', function (e) {
+    if (e.target.classList.contains('add-achievement')) {
+        var list = e.target.previousElementSibling;
+        var row = document.createElement('div');
+        row.className = 'input-group mb-2';
+        row.innerHTML = '<input class="form-control" name="achievement[]" type="text" placeholder="Ex: Mise en place de la CI/CD"><button class="btn btn-outline-danger remove-achievement" type="button">&times;</button>';
+        list.appendChild(row);
+    }
+    if (e.target.classList.contains('remove-achievement')) {
+        e.target.closest('.input-group').remove();
+    }
+});
+document.addEventListener('change', function (e) {
+    if (e.target.classList.contains('still-working-checkbox')) {
+        var endDateInput = e.target.closest('.modal-body').querySelector('.end-date-input');
+        endDateInput.disabled = e.target.checked;
+        if (e.target.checked) endDateInput.value = '';
+    }
+});
+document.querySelectorAll('.delete_experience').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        if (!confirm('Supprimer cette expérience ?')) return;
+        var id = btn.dataset.id;
+        fetch('ajax/delete_experience.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'id=' + encodeURIComponent(id)
+        }).then(function (res) {
+            if (res.ok) document.getElementById('experience_' + id).remove();
+        });
+    });
+});
+</script>

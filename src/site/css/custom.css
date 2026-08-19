@@ -1,0 +1,40 @@
+/* Ajouts minimes par-dessus le thème Kards original — uniquement pour les
+   éléments qui n'existaient pas dans le template statique d'origine
+   (liste à puces des expériences, désormais dynamique). Hérite de la
+   typo/couleur ambiante de .timeline-content au lieu de la redéfinir. */
+
+.timeline-content ul.timeline-bullets {
+	margin: 10px 0 0;
+	padding-left: 18px;
+	list-style: disc;
+	font-size: inherit;
+	line-height: inherit;
+}
+.timeline-content ul.timeline-bullets li {
+	margin-bottom: 4px;
+}
+
+/* Page article (article.php) — le template Kards original n'a pas de
+   page de détail dédiée, on réutilise sa typo/rythme (.section-intro)
+   et on ajoute juste le nécessaire. */
+#article { padding-top: 160px; padding-bottom: 80px; }
+#article .article-back {
+	display: inline-block;
+	margin-bottom: 20px;
+	font-size: 14px;
+	text-transform: uppercase;
+	letter-spacing: 1px;
+}
+#article .article-meta { color: #999; margin-top: -10px; }
+#article .article-cover {
+	width: 100%;
+	border-radius: 4px;
+	margin-bottom: 30px;
+}
+#article .article-body {
+	max-width: 760px;
+	font-size: 17px;
+	line-height: 1.8em;
+	color: #666;
+	white-space: pre-line;
+}
