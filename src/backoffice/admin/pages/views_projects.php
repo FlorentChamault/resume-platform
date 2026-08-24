@@ -1,7 +1,13 @@
-<?php $projects = get_projects(); ?>
+<?php
+$projects = get_projects();
+$all_profiles = get_all_cv_profiles();
+?>
 <div class="col-xl-12">
 <div class="card shadow p-4 mb-4">
-    <h4 class="mb-4">Projects</h4>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="m-0">Projects</h4>
+        <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addProject">+ Add project</button>
+    </div>
     <table class="table">
         <thead>
             <tr>
@@ -20,6 +26,7 @@
                 <td><?= $project->featured ? 'Yes' : '' ?></td>
                 <td><?= $project->sort_order ?></td>
                 <td>
+                    <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#editProject<?= $project->id_project ?>">Edit</button>
                     <button type="button" class="btn btn-outline-danger delete_project" data-id="<?= $project->id_project ?>">Delete</button>
                 </td>
             </tr>
@@ -28,6 +35,19 @@
     </table>
 </div>
 </div>
+
+<?php
+$item = null;
+$modal_id = 'addProject';
+include '_project_form.php';
+
+foreach ($projects as $project) {
+    $item = $project;
+    $modal_id = 'editProject' . $project->id_project;
+    include '_project_form.php';
+}
+?>
+
 <script>
 document.querySelectorAll('.delete_project').forEach(function (btn) {
     btn.addEventListener('click', function () {

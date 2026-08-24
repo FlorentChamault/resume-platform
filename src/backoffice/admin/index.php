@@ -15,7 +15,9 @@
 
     $login_error = null;
     if (isset($_POST['email'], $_POST['password']) && empty($_SESSION['admin_id'])) {
-        $admin_id = verify_admin(trim($_POST['email']), $_POST['password']);
+        $attempted_email = trim($_POST['email']);
+        $admin_id = verify_admin($attempted_email, $_POST['password']);
+        log_login_attempt($attempted_email, (bool) $admin_id);
         if ($admin_id) {
             session_regenerate_id(true);
             $_SESSION['admin_id'] = $admin_id;

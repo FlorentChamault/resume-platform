@@ -19,6 +19,7 @@
 	   			</p>
 
 	   			<a class="button stroke smoothscroll" href="#about" title="">More About Me</a>
+	   			<a class="button button-primary" href="export.php<?= isset($cv_profile) && $cv_profile ? '?profile=' . urlencode($cv_profile->slug) : '' ?>" title="">Télécharger mon CV</a>
 
 	   		</div>
 

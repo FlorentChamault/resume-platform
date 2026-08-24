@@ -43,151 +43,73 @@
             <hr class="sidebar-divider my-0">
 
             <!-- Nav Item - Dashboard -->
-            <li class="nav-item active">
+            <li class="nav-item">
                 <a class="nav-link" href="index.php">
                     <i class="fas fa-fw fa-tachometer-alt"></i>
                     <span>Dashboard</span></a>
             </li>
+            <li class="nav-item">
+                <a class="nav-link" href="index.php?page=monitoring">
+                    <i class="fas fa-fw fa-chart-line"></i>
+                    <span>Monitoring</span></a>
+            </li>
 
             <!-- Divider -->
             <hr class="sidebar-divider">
-            
-             <!-- Heading -->
-             <div class="sidebar-heading">
-                Preview
-            </div>
 
-            <!-- Nav Item - Pages Collapse Menu -->
-            <li class="nav-item">
-                <a class="nav-link" href="index.php?page=views_previews">
-                    <i class="fas fa-fw fa-cog"></i>
-                    <span>Preview</span>
-                </a>
-            </li>
-            <!-- Heading -->
-            <!-- <div class="sidebar-heading">
-                Edition
-            </div> -->
-            <li class="nav-item">
-                <a class="nav-link" href="index.php?page=profilex" data-toggle="collapse" data-target="#collapseProfile"
-                    aria-expanded="true" aria-controls="collapseProfile">
-                    <i class="fas fa-fw fa-folder"></i>
-                    <span>Profile</span>
-                </a>
-                <div id="collapseProfile" class="collapse show" aria-labelledby="headingPages" data-parent="#accordionSidebar">
-                    <div class="bg-white py-2 collapse-inner rounded">
-                  
-                        <a class="collapse-item" href="index.php?page=views_profile">Views</a>
-                        
-                    </div>
-                </div>
-            </li>
-            <!-- Nav Item - Pages Collapse Menu -->
-            <li class="nav-item">
-                <a class="nav-link" href="index.php?page=edition" data-toggle="collapse" data-target="#collapseEdition"
-                    aria-expanded="true" aria-controls="collapseEdition">
-                    <i class="fas fa-fw fa-folder"></i>
-                    <span>Edition</span>
-                </a>
-                <div id="collapseEdition" class="collapse show" aria-labelledby="headingPages" data-parent="#accordionSidebar">
-                    <div class="bg-white py-2 collapse-inner rounded">
-                        <h6 class="collapse-header">Experiences:</h6>
-                        <a class="collapse-item" href="index.php?page=views_experience">Views</a>
-                        <a class="collapse-item" href="index.php?page=write_experience">Add</a>
-                        <div class="collapse-divider"></div>
-                        <h6 class="collapse-header">Educations:</h6>
-                        <a class="collapse-item" href="index.php?page=views_education">Views</a>
-                        <a class="collapse-item" href="index.php?page=write_education">Add</a>
-                        <div class="collapse-divider"></div>
-                        <h6 class="collapse-header">Competences:</h6>
-                        <a class="collapse-item" href="index.php?page=views_skill_new">Views</a>
-                        <a class="collapse-item" href="index.php?page=write_skill_new">Add</a>
-                        <div class="collapse-divider"></div>
-                        <h6 class="collapse-header">Projects:</h6>
-                        <a class="collapse-item" href="index.php?page=views_projects">Views</a>
-                        <a class="collapse-item" href="index.php?page=write_projects">Add</a>
-                        <div class="collapse-divider"></div>
-                        <h6 class="collapse-header">Competencies / Passions:</h6>
-                        <a class="collapse-item" href="index.php?page=views_competencies">Views</a>
-                        <a class="collapse-item" href="index.php?page=write_competencies">Add</a>
-                    </div>
-                </div>
-            </li>
+            <div class="sidebar-heading">Contenu</div>
 
-            <!-- Nav Item - Pages Collapse Menu -->
-            <!-- <li class="nav-item">
+            <li class="nav-item">
                 <a class="nav-link" href="index.php?page=views_experience">
-                    <i class="fas fa-fw fa-cog"></i>
+                    <i class="fas fa-fw fa-briefcase"></i>
                     <span>Experiences</span>
                 </a>
             </li>
             <li class="nav-item">
                 <a class="nav-link" href="index.php?page=views_education">
-                    <i class="fas fa-fw fa-cog"></i>
+                    <i class="fas fa-fw fa-graduation-cap"></i>
                     <span>Educations</span>
                 </a>
             </li>
             <li class="nav-item">
                 <a class="nav-link" href="index.php?page=views_skill_new">
-                    <i class="fas fa-fw fa-cog"></i>
-                    <span>Competences</span>
+                    <i class="fas fa-fw fa-bolt"></i>
+                    <span>Skills</span>
                 </a>
-            </li> -->
-            <!-- <li class="nav-item">
-                <a class="nav-link" href="index.php?page=views_experience" data-toggle="collapse">
-                    <i class="fas fa-fw fa-cog"></i>
-                    <span>Experiences</span>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="index.php?page=views_projects">
+                    <i class="fas fa-fw fa-folder-open"></i>
+                    <span>Projects</span>
                 </a>
-            </li> -->
-      
-            <!-- <li class="nav-item">
-    <a class="nav-link" href="index.php?page=views_experience" data-toggle="collapse">
-        <i class="fas fa-fw fa-cog"></i>
-        <span>Experiences</span>
-    </a>
-</li> -->
-            <!-- Divider -->
-            <!-- <hr class="sidebar-divider"> -->
-
-            <!-- Heading -->
-            <!-- <div class="sidebar-heading">
-                Addons
-            </div> -->
-
-            <!-- Nav Item - Pages Collapse Menu -->
-            <!-- <li class="nav-item">
-                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsePages"
-                    aria-expanded="true" aria-controls="collapsePages">
-                    <i class="fas fa-fw fa-folder"></i>
-                    <span>Pages</span>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="index.php?page=views_competencies">
+                    <i class="fas fa-fw fa-heart"></i>
+                    <span>Competencies</span>
                 </a>
-                <div id="collapsePages" class="collapse" aria-labelledby="headingPages" data-parent="#accordionSidebar">
-                    <div class="bg-white py-2 collapse-inner rounded">
-                        <h6 class="collapse-header">Login Screens:</h6>
-                        <a class="collapse-item" href="login.html">Login</a>
-                        <a class="collapse-item" href="register.html">Register</a>
-                        <a class="collapse-item" href="forgot-password.html">Forgot Password</a>
-                        <div class="collapse-divider"></div>
-                        <h6 class="collapse-header">Other Pages:</h6>
-                        <a class="collapse-item" href="404.html">404 Page</a>
-                        <a class="collapse-item" href="blank.html">Blank Page</a>
-                    </div>
-                </div>
-            </li> -->
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="index.php?page=views_profile">
+                    <i class="fas fa-fw fa-user"></i>
+                    <span>Profile</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="index.php?page=views_cv_profiles">
+                    <i class="fas fa-fw fa-id-badge"></i>
+                    <span>CV Profiles</span>
+                </a>
+            </li>
 
-            <!-- Nav Item - Charts -->
-            <!-- <li class="nav-item">
-                <a class="nav-link" href="charts.html">
-                    <i class="fas fa-fw fa-chart-area"></i>
-                    <span>Charts</span></a>
-            </li> -->
+            <hr class="sidebar-divider">
 
-            <!-- Nav Item - Tables -->
-            <!-- <li class="nav-item">
-                <a class="nav-link" href="tables.html">
-                    <i class="fas fa-fw fa-table"></i>
-                    <span>Tables</span></a>
-            </li> -->
+            <li class="nav-item">
+                <a class="nav-link" href="index.php?page=views_previews">
+                    <i class="fas fa-fw fa-eye"></i>
+                    <span>Preview</span>
+                </a>
+            </li>
 
             <!-- Divider -->
             <hr class="sidebar-divider d-none d-md-block">
@@ -229,7 +151,7 @@
                         <!-- Nav Item - Search Dropdown (Visible Only XS) -->
                         <li class="nav-item dropdown no-arrow d-sm-none">
                             <a class="nav-link dropdown-toggle" href="#" id="searchDropdown" role="button"
-                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 <i class="fas fa-search fa-fw"></i>
                             </a>
                             <!-- Dropdown - Messages -->
@@ -255,7 +177,7 @@
                         <!-- Nav Item - User Information -->
                         <li class="nav-item dropdown no-arrow">
                             <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
-                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 <span class="mr-2 d-none d-lg-inline text-gray-600 small">Douglas McGee</span>
                                 <img class="img-profile rounded-circle" src="img/undraw_profile.svg">
                             </a>
@@ -286,7 +208,7 @@
                 </nav>
                 <!-- End of Topbar -->
                 <script src="../vendor/jquery/jquery.min.js"></script>
-                <script src="../vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+                <script src="assets/js/bootstrap.bundle.min.js"></script>
                 <script src="assets/js/sidebars.js"></script>
                 <script src="../vendor/jquery-easing/jquery.easing.min.js"></script>
                 <script src="assets/js/sb-admin-2.min.js"></script>

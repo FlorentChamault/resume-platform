@@ -38,3 +38,27 @@
 	color: #666;
 	white-space: pre-line;
 }
+
+/* Sélecteur de profil CV (?profile=...) — pas de composant équivalent
+   dans le template Kards d'origine. */
+.cv-profile-select {
+	position: fixed;
+	top: 18px;
+	right: 20px;
+	z-index: 601;
+	background: rgba(255, 255, 255, 0.08);
+	color: #fff;
+	border: 1px solid rgba(255, 255, 255, 0.25);
+	border-radius: 3px;
+	padding: 6px 10px;
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 1px;
+}
+.cv-profile-select option {
+	color: #333;
+}
+/* Reste en haut à droite sur mobile aussi : #go-top (bouton retour en
+   haut du template Kards) occupe tout le coin bas-droit sur cette
+   largeur (~96x106px, bottom:0/right:0) -> un positionnement en bas
+   aurait chevauché ce bouton existant. */

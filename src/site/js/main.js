@@ -288,4 +288,30 @@
 
 	});		
 
+
+	/*---------------------------------------------------- */
+	/*	Click tracking (monitoring, voir bo.example.com)
+	------------------------------------------------------ */
+	function trackClick(label) {
+		if (navigator.sendBeacon) {
+			navigator.sendBeacon('track_click.php', new URLSearchParams({ label: label }));
+		}
+	}
+
+	$('#main-nav-wrap a').on('click', function () {
+		trackClick('nav:' + ($(this).attr('href') || '').replace('#', ''));
+	});
+
+	$('.folio-item a').on('click', function () {
+		trackClick('project:' + $(this).closest('.folio-item').find('.folio-title').text().trim());
+	});
+
+	$('.intro-social a, .footer-social a').on('click', function () {
+		trackClick('social:' + ($(this).attr('href') || ''));
+	});
+
+	$('#contactForm').on('submit', function () {
+		trackClick('contact:submit');
+	});
+
 })(jQuery);

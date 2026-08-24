@@ -1,5 +1,6 @@
 <?php
 $experiences = get_experiences();
+$all_profiles = get_all_cv_profiles();
 ?>
 <div class="col-xl-12 col-lg-12">
     <div class="card shadow mb-4">

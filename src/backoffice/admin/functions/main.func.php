@@ -89,6 +89,42 @@ function get_competencies(){
 	return $req->fetchAll(PDO::FETCH_OBJ);
 }
 
+function slugify($text){
+	$text = preg_replace('/[^a-zA-Z0-9]+/', '-', $text);
+	$text = trim($text, '-');
+	return strtolower($text) ?: 'item';
+}
+
+function get_all_cv_profiles(){
+	global $db;
+	return $db->query("SELECT * FROM cv_profiles ORDER BY sort_order ASC, id_profile ASC;")->fetchAll(PDO::FETCH_OBJ);
+}
+
+function get_item_profile_ids($item_type, $item_id){
+	global $db;
+	$req = $db->prepare("SELECT profile_id FROM profile_items WHERE item_type = :item_type AND item_id = :item_id");
+	$req->execute(['item_type' => $item_type, 'item_id' => $item_id]);
+	return array_map('intval', $req->fetchAll(PDO::FETCH_COLUMN));
+}
+
+// Remplace toutes les associations d'un item par la liste fournie
+// (delete-then-insert, plus simple qu'un diff pour un petit nombre de lignes).
+function sync_item_profiles($item_type, $item_id, array $profile_ids){
+	global $db;
+
+	$del = $db->prepare("DELETE FROM profile_items WHERE item_type = :item_type AND item_id = :item_id");
+	$del->execute(['item_type' => $item_type, 'item_id' => $item_id]);
+
+	if (empty($profile_ids)) {
+		return;
+	}
+
+	$ins = $db->prepare("INSERT INTO profile_items (profile_id, item_type, item_id) VALUES (:profile_id, :item_type, :item_id)");
+	foreach ($profile_ids as $profile_id) {
+		$ins->execute(['profile_id' => (int) $profile_id, 'item_type' => $item_type, 'item_id' => $item_id]);
+	}
+}
+
 // Flash message : un message court survit à un seul redirect (pattern
 // post/redirect/get), affiché une fois puis auto-effacé.
 function flash($type, $message){

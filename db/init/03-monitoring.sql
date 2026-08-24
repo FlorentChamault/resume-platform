@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS visits (
+  id_visit INT NOT NULL AUTO_INCREMENT,
+  visited_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ip VARCHAR(45) NOT NULL,
+  country VARCHAR(64) NULL,
+  country_code VARCHAR(4) NULL,
+  path VARCHAR(255) NOT NULL,
+  user_agent VARCHAR(255) NULL,
+  PRIMARY KEY (id_visit)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS visit_clicks (
+  id_click INT NOT NULL AUTO_INCREMENT,
+  visit_id INT NOT NULL,
+  clicked_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  label VARCHAR(255) NOT NULL,
+  PRIMARY KEY (id_click),
+  KEY visit_id (visit_id),
+  CONSTRAINT visit_clicks_ibfk_1 FOREIGN KEY (visit_id) REFERENCES visits (id_visit) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -4,22 +4,15 @@
 // servi statiquement par nginx (le conteneur php monte les deux docroots).
 define('PROJECTS_UPLOAD_DIR', __DIR__ . '/../../../cv.example.com/uploads/projects/');
 
-function slugify($text)
-{
-    $text = preg_replace('/[^a-zA-Z0-9]+/', '-', $text);
-    $text = trim($text, '-');
-    return strtolower($text) ?: 'project';
-}
-
-function unique_project_slug($title)
+function unique_project_slug($title, $ignore_id = null)
 {
     global $db;
     $base = slugify($title);
     $slug = $base;
     $i = 2;
-    $req = $db->prepare("SELECT COUNT(*) FROM projects WHERE slug = :slug");
+    $req = $db->prepare("SELECT COUNT(*) FROM projects WHERE slug = :slug AND id_project != :ignore_id");
     while (true) {
-        $req->execute(['slug' => $slug]);
+        $req->execute(['slug' => $slug, 'ignore_id' => $ignore_id ?? 0]);
         if ((int) $req->fetchColumn() === 0) {
             return $slug;
         }
@@ -45,12 +38,13 @@ function save_uploaded_project_image()
     return 'uploads/projects/' . $filename;
 }
 
-if (isset($_POST['post_project'])) {
-    $title = htmlspecialchars(trim($_POST['title']));
-    $category = htmlspecialchars(trim($_POST['category']));
-    $excerpt = htmlspecialchars(trim($_POST['excerpt']));
-    $content = trim($_POST['content']);
-    $external_url = htmlspecialchars(trim($_POST['external_url']));
+if (isset($_POST['save_project'])) {
+    $id_project = !empty($_POST['id_project']) ? (int) $_POST['id_project'] : null;
+    $title = trim($_POST['title'] ?? '');
+    $category = trim($_POST['category'] ?? '');
+    $excerpt = trim($_POST['excerpt'] ?? '');
+    $content = trim($_POST['content'] ?? '');
+    $external_url = trim($_POST['external_url'] ?? '');
     $featured = isset($_POST['featured']) ? 1 : 0;
     $sort_order = (int) ($_POST['sort_order'] ?? 0);
     $published_at = !empty($_POST['published_at']) ? $_POST['published_at'] : null;
@@ -63,24 +57,45 @@ if (isset($_POST['post_project'])) {
     if (empty($errors)) {
         $image = save_uploaded_project_image();
         global $db;
-        $slug = unique_project_slug($title);
+        $slug = unique_project_slug($title, $id_project);
         $p = [
             'title' => $title,
             'slug' => $slug,
             'category' => $category,
             'excerpt' => $excerpt,
             'content' => $content,
-            'image' => $image,
             'external_url' => $external_url,
             'featured' => $featured,
             'sort_order' => $sort_order,
             'published_at' => $published_at,
         ];
-        $sql = "INSERT INTO projects (title, slug, category, excerpt, content, image, external_url, featured, sort_order, published_at)
-                VALUES (:title, :slug, :category, :excerpt, :content, :image, :external_url, :featured, :sort_order, :published_at)";
+
+        if ($id_project) {
+            $p['id_project'] = $id_project;
+            $sql = "UPDATE projects SET title = :title, slug = :slug, category = :category,
+                    excerpt = :excerpt, content = :content, external_url = :external_url,
+                    featured = :featured, sort_order = :sort_order, published_at = :published_at"
+                    . ($image !== null ? ', image = :image' : '') . "
+                    WHERE id_project = :id_project";
+        } else {
+            $sql = "INSERT INTO projects (title, slug, category, excerpt, content, image, external_url, featured, sort_order, published_at)
+                    VALUES (:title, :slug, :category, :excerpt, :content, :image, :external_url, :featured, :sort_order, :published_at)";
+        }
+        if ($image !== null || !$id_project) {
+            $p['image'] = $image;
+        }
+
         $req = $db->prepare($sql);
         $req->execute($p);
+
+        $is_update = (bool) $id_project;
+        $id_project = $id_project ?: (int) $db->lastInsertId();
+        sync_item_profiles('project', $id_project, $_POST['profiles'] ?? []);
+
+        flash('success', $is_update ? 'Projet mis à jour.' : 'Projet ajouté.');
         header('Location: index.php?page=views_projects');
         exit;
+    } else {
+        flash('error', implode(' ', $errors));
     }
 }

@@ -35,6 +35,73 @@ function verify_admin($email, $password)
     return (int) $admin['id_admin'];
 }
 
+// Caddy tourne en amont (reverse proxy natif sur l'hôte) : REMOTE_ADDR
+// n'est jamais le vrai visiteur -> on lit X-Forwarded-For, comme côté
+// cv.example.com. Caddy AJOUTE l'IP réelle en dernière position (il
+// ne remplace pas un en-tête déjà présent) -> il faut lire le DERNIER
+// maillon, pas le premier (sinon un client peut usurper l'IP loggée en
+// envoyant lui-même un X-Forwarded-For).
+function get_client_ip()
+{
+    $forwarded = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '';
+    if ($forwarded) {
+        $parts = explode(',', $forwarded);
+        $ip = trim(end($parts));
+        if (filter_var($ip, FILTER_VALIDATE_IP)) {
+            return $ip;
+        }
+    }
+    return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+}
+
+function is_private_ip($ip)
+{
+    return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
+}
+
+function resolve_country($ip)
+{
+    if (is_private_ip($ip)) {
+        return [null, null];
+    }
+    $ch = curl_init("http://ip-api.com/json/" . urlencode($ip) . "?fields=status,country,countryCode");
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 2);
+    $res = curl_exec($ch);
+    curl_close($ch);
+    if (!$res) {
+        return [null, null];
+    }
+    $data = json_decode($res, true);
+    if (!$data || ($data['status'] ?? '') !== 'success') {
+        return [null, null];
+    }
+    return [$data['country'] ?? null, $data['countryCode'] ?? null];
+}
+
+// Journalise CHAQUE tentative de connexion (réussie ou non) sur le bo —
+// distinct des tentatives réussies suivies via $_SESSION, ceci alimente
+// l'onglet "bo.example.com" de Monitoring.
+function log_login_attempt($email, $success)
+{
+    global $db;
+
+    $ip = get_client_ip();
+    [$country, $country_code] = resolve_country($ip);
+
+    $req = $db->prepare(
+        "INSERT INTO login_attempts (email, ip, country, country_code, success)
+         VALUES (:email, :ip, :country, :country_code, :success)"
+    );
+    $req->execute([
+        'email' => substr($email, 0, 255),
+        'ip' => $ip,
+        'country' => $country,
+        'country_code' => $country_code,
+        'success' => $success ? 1 : 0,
+    ]);
+}
+
 // Garde pour les points d'entrée directs (admin/ajax/*.php) qui
 // bypassent le routing de admin/index.php.
 function require_login()

@@ -10,6 +10,7 @@ if ($is_edit && !empty($item->description)) {
 if (empty($achievements)) {
     $achievements = [''];
 }
+$checked_profile_ids = $is_edit ? get_item_profile_ids('experience', $item->id_job) : [];
 ?>
 <div class="modal fade" id="<?= $modal_id ?>" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg">
@@ -74,6 +75,8 @@ if (empty($achievements)) {
             </div>
             <button type="button" class="btn btn-sm btn-outline-secondary add-achievement">+ Ligne</button>
           </div>
+
+          <?php include '_cv_profiles_checkboxes.php'; ?>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>

@@ -15,24 +15,51 @@ try{
 }
 
 
-function get_experiences(){
-
+// Système de profils CV : $profile_id filtre sur les items rattachés à ce
+// profil (table profile_items) ; null (par défaut) = vue complète, comme
+// avant. Voir resolve_cv_profile() pour passer d'un slug (?profile=devops
+// dans l'URL) à l'id utilisé ici.
+//
+// Les 4 fonctions get_experiences/get_educations/get_skills/get_projects
+// suivent toutes le même squelette (requête filtrée par profil si
+// $profile_id fourni, requête complète sinon) -> factorisé ici, chaque
+// appelant ne fournit que ses deux variantes de SQL.
+function run_profile_filtered_query($sql_all, $sql_filtered, $profile_id){
     global $db;
-    
-    $req = $db ->query("SELECT * FROM experience ORDER BY end_date DESC;");
-    
+    if ($profile_id) {
+        $req = $db->prepare($sql_filtered);
+        $req->execute(['profile_id' => $profile_id]);
+        return $req;
+    }
+    return $db->query($sql_all);
+}
+
+function get_experiences($profile_id = null){
+    $req = run_profile_filtered_query(
+        "SELECT * FROM experience ORDER BY end_date DESC;",
+        "SELECT experience.* FROM experience
+         JOIN profile_items ON profile_items.item_type = 'experience' AND profile_items.item_id = experience.id_job
+         WHERE profile_items.profile_id = :profile_id
+         ORDER BY experience.end_date DESC;",
+        $profile_id
+    );
+
     $results = [];
     while($rows = $req->fetchObject()){
         $results[] = $rows;
     }
     return $results;
-    }
-    
-    
-function get_educations(){
-    global $db;
+}
 
-    $req = $db ->query("SELECT *  FROM education;");
+
+function get_educations($profile_id = null){
+    $req = run_profile_filtered_query(
+        "SELECT * FROM education;",
+        "SELECT education.* FROM education
+         JOIN profile_items ON profile_items.item_type = 'education' AND profile_items.item_id = education.id_class
+         WHERE profile_items.profile_id = :profile_id;",
+        $profile_id
+    );
 
     $results = [];
     while($rows = $req->fetchObject()){
@@ -55,14 +82,19 @@ function get_profile(){
 
 // Retourne les compétences groupées par groupe (name_group), triées par
 // order_group puis par niveau décroissant à l'intérieur d'un groupe.
-function get_skills(){
-    global $db;
-
-    $req = $db->query(
+function get_skills($profile_id = null){
+    $req = run_profile_filtered_query(
         "SELECT skills.*, skill_group.name_group, skill_group.order_group
          FROM skills
          JOIN skill_group ON skill_group.id_skill_group = skills.skill_id_group
-         ORDER BY skill_group.order_group ASC, skills.skill_level DESC, skills.skill_name ASC;"
+         ORDER BY skill_group.order_group ASC, skills.skill_level DESC, skills.skill_name ASC;",
+        "SELECT skills.*, skill_group.name_group, skill_group.order_group
+         FROM skills
+         JOIN skill_group ON skill_group.id_skill_group = skills.skill_id_group
+         JOIN profile_items ON profile_items.item_type = 'skill' AND profile_items.item_id = skills.id_skill
+         WHERE profile_items.profile_id = :profile_id
+         ORDER BY skill_group.order_group ASC, skills.skill_level DESC, skills.skill_name ASC;",
+        $profile_id
     );
 
     $groups = [];
@@ -72,16 +104,39 @@ function get_skills(){
     return $groups;
 }
 
-function get_projects(){
-    global $db;
-
-    $req = $db->query("SELECT * FROM projects ORDER BY sort_order ASC, id_project DESC;");
+function get_projects($profile_id = null){
+    $req = run_profile_filtered_query(
+        "SELECT * FROM projects ORDER BY sort_order ASC, id_project DESC;",
+        "SELECT projects.* FROM projects
+         JOIN profile_items ON profile_items.item_type = 'project' AND profile_items.item_id = projects.id_project
+         WHERE profile_items.profile_id = :profile_id
+         ORDER BY projects.sort_order ASC, projects.id_project DESC;",
+        $profile_id
+    );
 
     $results = [];
     while($rows = $req->fetchObject()){
         $results[] = $rows;
     }
     return $results;
+}
+
+function get_enabled_cv_profiles(){
+    global $db;
+    return $db->query("SELECT * FROM cv_profiles WHERE enabled = 1 ORDER BY sort_order ASC, id_profile ASC;")->fetchAll(PDO::FETCH_OBJ);
+}
+
+// Convertit un slug d'URL (?profile=devops) en objet profil, uniquement
+// s'il existe et est activé -- sinon null (retombe sur la vue complète).
+function resolve_cv_profile($slug){
+    if (!$slug) {
+        return null;
+    }
+    global $db;
+    $req = $db->prepare("SELECT * FROM cv_profiles WHERE slug = :slug AND enabled = 1");
+    $req->execute(['slug' => $slug]);
+    $row = $req->fetchObject();
+    return $row ?: null;
 }
 
 function get_project_by_slug($slug){
@@ -134,4 +189,145 @@ function get_competencies(){
         $results[] = $rows;
     }
     return $results;
+}
+
+// ============================================================
+// Monitoring / tracking des visites
+// ============================================================
+
+// Caddy tourne en amont (reverse proxy) : REMOTE_ADDR est toujours l'IP
+// locale du proxy, jamais celle du vrai visiteur -> il faut lire
+// X-Forwarded-For (posé par défaut par le reverse_proxy de Caddy).
+// Caddy AJOUTE l'IP réelle en dernière position de la liste (il ne
+// remplace pas un X-Forwarded-For déjà présent) -> c'est le DERNIER
+// maillon qu'il faut lire, pas le premier : un visiteur peut envoyer son
+// propre "X-Forwarded-For: 1.2.3.4" pour usurper n'importe quelle IP si on
+// se fie au premier élément (contournement du blocage, pollution des logs).
+function get_client_ip(){
+    $forwarded = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '';
+    if ($forwarded) {
+        $parts = explode(',', $forwarded);
+        $ip = trim(end($parts));
+        if (filter_var($ip, FILTER_VALIDATE_IP)) {
+            return $ip;
+        }
+    }
+    return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+}
+
+function is_private_ip($ip){
+    return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
+}
+
+function is_ip_blocked($ip){
+    global $db;
+    $req = $db->prepare("SELECT COUNT(*) FROM blocked_ips WHERE ip = :ip");
+    $req->execute(['ip' => $ip]);
+    return (int) $req->fetchColumn() > 0;
+}
+
+// Garde partagée pour les pages HTML (index.php, article.php) : redirige
+// vers la page piège. Centralisée pour éviter qu'un futur point d'entrée
+// oublie la vérification (déjà arrivé une fois entre les pages HTML et
+// export.php/track_click.php, qui répondent en 403 sec au lieu de rediriger).
+function enforce_ip_block_or_redirect(){
+    if (is_ip_blocked(get_client_ip())) {
+        header('Location: /blocked.php');
+        exit;
+    }
+}
+
+// Même garde pour les endpoints techniques (pas de page piège, juste 403).
+function enforce_ip_block_or_403(){
+    if (is_ip_blocked(get_client_ip())) {
+        http_response_code(403);
+        exit('Forbidden');
+    }
+}
+
+// [country, country_code] ou [null, null] si IP privée / échec / timeout.
+function resolve_country($ip){
+    if (is_private_ip($ip)) {
+        return [null, null];
+    }
+    $ch = curl_init("http://ip-api.com/json/" . urlencode($ip) . "?fields=status,country,countryCode");
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 2);
+    $res = curl_exec($ch);
+    curl_close($ch);
+    if (!$res) {
+        return [null, null];
+    }
+    $data = json_decode($res, true);
+    if (!$data || ($data['status'] ?? '') !== 'success') {
+        return [null, null];
+    }
+    return [$data['country'] ?? null, $data['countryCode'] ?? null];
+}
+
+// Une ligne `visits` par session (pas de doublon si plusieurs pages vues
+// pendant la même visite) ; l'id est gardé en session pour lier les clics.
+// Le pays n'est PAS résolu ici : resolve_country() fait un appel HTTP
+// sortant (jusqu'à 2s) qui retarderait le rendu de la page pour rien —
+// voir finalize_visit_country(), appelée après l'envoi de la réponse.
+function log_visit($path){
+    global $db;
+
+    if (!empty($_SESSION['visit_id'])) {
+        return;
+    }
+
+    $ip = substr(get_client_ip(), 0, 45);
+
+    $req = $db->prepare(
+        "INSERT INTO visits (ip, path, user_agent)
+         VALUES (:ip, :path, :user_agent)"
+    );
+    $req->execute([
+        'ip' => $ip,
+        'path' => $path,
+        'user_agent' => substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 255),
+    ]);
+
+    $_SESSION['visit_id'] = (int) $db->lastInsertId();
+}
+
+// A appeler en toute fin de script, idéalement après fastcgi_finish_request()
+// (voir index.php/article.php) pour ne pas faire attendre le visiteur sur
+// l'appel réseau de géolocalisation.
+function finalize_visit_country(){
+    global $db;
+
+    if (empty($_SESSION['visit_id'])) {
+        return;
+    }
+
+    $req = $db->prepare("SELECT ip FROM visits WHERE id_visit = :id");
+    $req->execute(['id' => $_SESSION['visit_id']]);
+    $ip = $req->fetchColumn();
+    if (!$ip) {
+        return;
+    }
+
+    [$country, $country_code] = resolve_country($ip);
+    if ($country === null) {
+        return;
+    }
+
+    $upd = $db->prepare("UPDATE visits SET country = :country, country_code = :country_code WHERE id_visit = :id");
+    $upd->execute(['country' => $country, 'country_code' => $country_code, 'id' => $_SESSION['visit_id']]);
+}
+
+function log_click($label){
+    global $db;
+
+    if (empty($_SESSION['visit_id'])) {
+        return;
+    }
+
+    $req = $db->prepare("INSERT INTO visit_clicks (visit_id, label) VALUES (:visit_id, :label)");
+    $req->execute([
+        'visit_id' => $_SESSION['visit_id'],
+        'label' => substr($label, 0, 255),
+    ]);
 }

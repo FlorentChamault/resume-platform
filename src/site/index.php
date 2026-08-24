@@ -4,14 +4,25 @@ ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
 include 'functions.php';
+enforce_ip_block_or_redirect();
+
+log_visit($_SERVER['REQUEST_URI'] ?? '/');
 
 $profile = get_profile()[0] ?? null;
 $socials = get_social_links($profile);
-$skills = get_skills();
-$experiences = get_experiences();
-$educations = get_educations();
+
+// Profils CV : ?profile=devops filtre expérience/formation/skills/projets
+// sur ce qui a été rattaché à ce profil dans le bo. Profil inconnu ou
+// désactivé -> retombe silencieusement sur la vue complète.
+$cv_profile = resolve_cv_profile($_GET['profile'] ?? null);
+$cv_profiles = get_enabled_cv_profiles();
+$cv_profile_id = $cv_profile->id_profile ?? null;
+
+$skills = get_skills($cv_profile_id);
+$experiences = get_experiences($cv_profile_id);
+$educations = get_educations($cv_profile_id);
 $competencies = get_competencies();
-$projects = get_projects();
+$projects = get_projects($cv_profile_id);
 
 include 'inc/header.php';
 include 'inc/nav.php';
@@ -23,3 +34,11 @@ include 'inc/portfolio.php';
 include 'inc/competencies.php';
 include 'inc/contact.php';
 include 'inc/footer.php';
+
+// La page est déjà envoyée au visiteur à ce stade (si le SAPI le permet) ;
+// la résolution du pays (appel réseau externe) se fait après coup, sans
+// retarder le rendu.
+if (function_exists('fastcgi_finish_request')) {
+    fastcgi_finish_request();
+}
+finalize_visit_country();

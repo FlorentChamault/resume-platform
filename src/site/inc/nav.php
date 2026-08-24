@@ -20,6 +20,15 @@
 						<li><a class="smoothscroll"  href="#contact" title="">Contact</a></li>
 					</ul>
 				</nav>
+
+				<?php if (!empty($cv_profiles)): ?>
+				<select id="cv-profile-select" class="cv-profile-select" onchange="if(this.value){location.href='/?profile='+this.value;}else{location.href='/';}">
+					<option value="">Vue complète</option>
+					<?php foreach ($cv_profiles as $p): ?>
+					<option value="<?= htmlspecialchars($p->slug) ?>" <?= ($cv_profile->slug ?? '') === $p->slug ? 'selected' : '' ?>><?= htmlspecialchars($p->name) ?></option>
+					<?php endforeach; ?>
+				</select>
+				<?php endif; ?>
    		</div> <!-- /top-bar -->
 
    	</div> <!-- /row -->

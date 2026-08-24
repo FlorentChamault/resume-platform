@@ -4,9 +4,14 @@ ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
 include 'functions.php';
+enforce_ip_block_or_redirect();
+
+log_visit($_SERVER['REQUEST_URI'] ?? '/article.php');
 
 $profile = get_profile()[0] ?? null;
 $socials = get_social_links($profile);
+$cv_profile = resolve_cv_profile($_GET['profile'] ?? null);
+$cv_profiles = get_enabled_cv_profiles();
 $project = isset($_GET['slug']) ? get_project_by_slug($_GET['slug']) : null;
 
 if (!$project) {
@@ -58,3 +63,8 @@ include 'inc/nav.php';
 	</section>
 <?php
 include 'inc/footer.php';
+
+if (function_exists('fastcgi_finish_request')) {
+    fastcgi_finish_request();
+}
+finalize_visit_country();

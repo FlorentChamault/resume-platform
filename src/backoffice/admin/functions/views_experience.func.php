@@ -2,8 +2,8 @@
 if (isset($_POST['save_experience'])) {
 
     $id_job = !empty($_POST['id_job']) ? (int) $_POST['id_job'] : null;
-    $company_name = trim($_POST['company_name']);
-    $job_title = trim($_POST['job_title']);
+    $company_name = trim($_POST['company_name'] ?? '');
+    $job_title = trim($_POST['job_title'] ?? '');
     $start_date = !empty($_POST['start_date']) ? $_POST['start_date'] : null;
     $end_date = !empty($_POST['end_date']) ? $_POST['end_date'] : null;
     $history = trim($_POST['history'] ?? '');
@@ -27,8 +27,10 @@ if (isset($_POST['save_experience'])) {
             $logo_company = file_get_contents($_FILES['logo']['tmp_name']);
         }
 
-        save_experience($id_job, $company_name, $job_title, $start_date, $end_date, $description, $history, $logo_company);
-        flash('success', $id_job ? 'Expérience mise à jour.' : 'Expérience ajoutée.');
+        $is_update = (bool) $id_job;
+        $id_job = save_experience($id_job, $company_name, $job_title, $start_date, $end_date, $description, $history, $logo_company);
+        sync_item_profiles('experience', $id_job, $_POST['profiles'] ?? []);
+        flash('success', $is_update ? 'Expérience mise à jour.' : 'Expérience ajoutée.');
         header('Location: index.php?page=views_experience');
         exit;
     } else {
@@ -66,4 +68,6 @@ function save_experience($id_job, $company_name, $job_title, $start_date, $end_d
 
     $req = $db->prepare($sql);
     $req->execute($p);
+
+    return $id_job ?: (int) $db->lastInsertId();
 }

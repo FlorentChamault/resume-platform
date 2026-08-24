@@ -1,133 +1,71 @@
 <?php
-	$skills_into_the_group = get_skills_test();
-	$skills_by_group = get_skills_by_group();
+$groups = get_groups_skills();
+$skills_by_group = get_skills_by_group();
+$all_profiles = get_all_cv_profiles();
 ?>
-<?php
-	foreach($skills_into_the_group as $skill_into_the_group){	
-					?>
-<div class="container col-xl-12 col-lg-12">
-
-    <?php 
-		$xpl = explode(",",$skill_into_the_group->name_skill);
-		$skill = "";                                          
-		foreach($xpl as $b => $a){
-			$skill .= ($b!=0) ? "".$a : $a; 
-		}
-	?>
-    <div class="card-group">
-        <div class="card main-card border-0 
-                       shadow-lg rounded-3 animate__animated
-                       animate__fadeInUp animate__delay-1s">
-            <div class="card-body  
-                            text-white rounded">
-
-                <a href="#cards_<?= $skill_into_the_group->id_skill_group ?>" class="d-block card-header py-3"
-                    data-toggle="collapse" role="button" aria-expanded="true"
-                    aria-controls="cards_<?= $skill_into_the_group->id_skill_group ?>">
-                    <h6 class="m-0 font-weight-bold text-primary card-title"><?= $skill_into_the_group->name_group ?>
-                    </h6>
-                </a>
-
-                <p class="card-text">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>SKill Name</th>
-                            <th>Skill Group</th>
-                            <th>Skill Level</th>
-                            <th>ID</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php
-                            foreach($skills_by_group as $skill_by_group){ 
-                                if($skill_by_group->skill_id_group == $skill_into_the_group->id_skill_group){
-                        ?>
-                        <tr id="skill_<?= $skill_by_group->skill_name ?>">
-                            <td><?= $skill_by_group->skill_name ?></td>
-                            <td><?= $skill_by_group->name_group ?></td>
-                            <td><?= $skill_by_group->skill_level ?></td>
-                            <td><?= $skill_by_group->id_skill ?></td>
-                            <td>
-                            <button type="button" class="btn btn-outline-danger delete_skill" id="<?= $skill_by_group->id_skill ?>"><a class="waves-effect waves-light btn">Delete</a></button>
-                                <button type="button" class="btn btn-warning">
-                                    <a data-toggle="modal" data-role="update"
-                                        href="#modal<?= $skill_by_group->id_skill ?>"
-                                        class="waves-effect waves-light btn modal-trigger update_skill"><i
-                                            class="material-icons">edit</i></a></button>
-                                <div class="modal fade" tabindex="-1" id="modal<?= $skill_by_group->id_skill ?>">
-                                    <div class="modal-dialog">
-                                        <div class="modal-content">
-                                            <div class="modal-header">
-                                                <h5><?= $skill_into_the_group->skill_name ?></h5>
-                                                <button type="button" class="btn-close" data-dismiss="modal"
-                                                    aria-label="Close"></button>
-                                            </div>
-                                            <!-- DEBUT MOODEL -->
-                                            <div class="modal-body">
-                                                <div class="row">
-                                                    <form class="col s12" method="post" enctype="multipart/form-data">
-                                                        <div class="row">
-                                                            <div class="input-field col s6">
-                                                                <input type="file" name="logo" id="logo">
-                                                                <input type="submit" value="Upload Image" id="logo"
-                                                                    name="submit" class="validate">
-                                                            </div>
-                                                            <div class="input-field col s6">
-                                                                <input value="<?= $skill_by_group->skill_name ?>"
-                                                                    id="skill_name" name="skill_name" type="text"
-                                                                    class="validate">
-                                                                <label for="skill_name">Skill Name</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="row">
-                                                            <div class="input-field col s6">
-                                                                <input value="<?= $skill_by_group->name_group ?>"
-                                                                    name="name_group" id="name_group" type="text"
-                                                                    class="validate">
-                                                                <label for="skill_group">Skill Group</label>
-                                                            </div>
-                                                            <div class="input-field col s6">
-                                                                <input value="<?= $skill_by_group->skill_level ?>"
-                                                                    name="skill_level" id="skill_level" type="text"
-                                                                    class="validate">
-                                                                <label for="skill_level">Skill Level</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="modal-footer">
-                                                            <button type="submit" value="update"
-                                                                class="btn btn-primary">Save
-                                                                changes</button>
-                                                            <input type="submit" value="update">
-                                                        </div>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                    </div>
-                            </td>
-                        </tr>
-                        <?php  
-                            }
-                        }
-                        ?>
-                    </tbody>
-                </table>
-                </p>
-
-            </div>
+<div class="col-xl-12 col-lg-12">
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+            <h6 class="m-0 font-weight-bold text-primary">Skills</h6>
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addSkill">+ Add skill</button>
+        </div>
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Catégorie</th>
+                        <th>Niveau</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($skills_by_group as $skill): ?>
+                    <tr id="skill_<?= $skill->id_skill ?>">
+                        <td><?= htmlspecialchars($skill->skill_name) ?></td>
+                        <td><?= htmlspecialchars($skill->name_group) ?></td>
+                        <td><?= (int) $skill->skill_level ?>%</td>
+                        <td>
+                            <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#editSkill<?= $skill->id_skill ?>">Edit</button>
+                            <button type="button" class="btn btn-outline-danger delete_skill" data-id="<?= $skill->id_skill ?>">Delete</button>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
-<div class="mb-5"></div>
-<?php 
+
+<?php
+$item = null;
+$modal_id = 'addSkill';
+include '_skill_form.php';
+
+foreach ($skills_by_group as $skill) {
+    $item = $skill;
+    $modal_id = 'editSkill' . $skill->id_skill;
+    include '_skill_form.php';
 }
 ?>
 
-
-<!-- <script src="js/tagify.js"></script>
-<script src="js/custom_tagify.js"></script> -->
-<!-- <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
-<script src="../vendor/bootstrap/js/bootstrap.bundle.min.js"></script> -->
+<script>
+document.addEventListener('input', function (e) {
+    if (e.target.classList.contains('skill-level-range')) {
+        e.target.closest('.modal-body').querySelector('.skill-level-value').textContent = e.target.value;
+    }
+});
+document.querySelectorAll('.delete_skill').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        if (!confirm('Supprimer cette compétence ?')) return;
+        var id = btn.dataset.id;
+        fetch('ajax/delete_skill_new.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'id=' + encodeURIComponent(id)
+        }).then(function (res) {
+            if (res.ok) document.getElementById('skill_' + id).remove();
+        });
+    });
+});
+</script>

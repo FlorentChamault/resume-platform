@@ -2,7 +2,7 @@ services:
   nginx:
     image: nginx:1.27-alpine
     ports:
-      - "8085:80"
+      - "127.0.0.1:8085:80"
     volumes:
       - ./src/backoffice:/var/www/backoffice:ro
       - ./src/site:/var/www/site:ro
