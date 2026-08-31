@@ -30,6 +30,7 @@ if (isset($_POST['save_experience'])) {
         $is_update = (bool) $id_job;
         $id_job = save_experience($id_job, $company_name, $job_title, $start_date, $end_date, $description, $history, $logo_company);
         sync_item_profiles('experience', $id_job, $_POST['profiles'] ?? []);
+        sync_experience_skills($id_job, $_POST['skills'] ?? []);
         flash('success', $is_update ? 'Expérience mise à jour.' : 'Expérience ajoutée.');
         header('Location: index.php?page=views_experience');
         exit;

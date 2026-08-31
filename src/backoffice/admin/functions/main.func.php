@@ -125,6 +125,30 @@ function sync_item_profiles($item_type, $item_id, array $profile_ids){
 	}
 }
 
+function get_experience_skill_ids($id_job){
+	global $db;
+	$req = $db->prepare("SELECT id_skill FROM experience_skills WHERE id_job = :id_job");
+	$req->execute(['id_job' => $id_job]);
+	return array_map('intval', $req->fetchAll(PDO::FETCH_COLUMN));
+}
+
+// Même principe delete-then-insert que sync_item_profiles.
+function sync_experience_skills($id_job, array $skill_ids){
+	global $db;
+
+	$del = $db->prepare("DELETE FROM experience_skills WHERE id_job = :id_job");
+	$del->execute(['id_job' => $id_job]);
+
+	if (empty($skill_ids)) {
+		return;
+	}
+
+	$ins = $db->prepare("INSERT INTO experience_skills (id_job, id_skill) VALUES (:id_job, :id_skill)");
+	foreach ($skill_ids as $skill_id) {
+		$ins->execute(['id_job' => $id_job, 'id_skill' => (int) $skill_id]);
+	}
+}
+
 // Flash message : un message court survit à un seul redirect (pattern
 // post/redirect/get), affiché une fois puis auto-effacé.
 function flash($type, $message){

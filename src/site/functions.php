@@ -9,7 +9,7 @@ $dbpass = getenv('DB_PASS') ?: 'REDACTED_DB_PASSWORD';
 
 
 try{
-	$db = new PDO('mysql:host='.$dbhost.';dbname='.$dbname,$dbuser,$dbpass,array(PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8', PDO::ATTR_ERRMODE => PDO::ERRMODE_WARNING));
+	$db = new PDO('mysql:host='.$dbhost.';dbname='.$dbname,$dbuser,$dbpass,array(PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8mb4', PDO::ATTR_ERRMODE => PDO::ERRMODE_WARNING));
 }catch(PDOexception $e){
 	die("An error occurred when connecting to the database");
 }
@@ -51,6 +51,77 @@ function get_experiences($profile_id = null){
     return $results;
 }
 
+// Piste "vie perso" du Changelog (#resume) : voyages, loisirs, moments
+// marquants -> pas de notion de profil CV, toujours affichés tels quels.
+function get_life_events(){
+    global $db;
+    return $db->query("SELECT * FROM life_events ORDER BY event_date DESC;")->fetchAll(PDO::FETCH_OBJ);
+}
+
+// Skills taguées par poste (admin > Experience) -> tableau [id_job => [skill_name, ...]].
+// Non filtré par profil CV : décrit un fait passé (ce qu'on a utilisé à ce
+// poste), indépendant de la mise en avant faite par tel ou tel profil.
+function get_experience_skills(array $job_ids){
+    global $db;
+    if (empty($job_ids)) {
+        return [];
+    }
+    $placeholders = implode(',', array_fill(0, count($job_ids), '?'));
+    $req = $db->prepare(
+        "SELECT experience_skills.id_job, skills.skill_name
+         FROM experience_skills
+         JOIN skills ON skills.id_skill = experience_skills.id_skill
+         WHERE experience_skills.id_job IN ($placeholders)
+         ORDER BY skills.skill_name ASC"
+    );
+    $req->execute($job_ids);
+
+    $map = [];
+    while ($row = $req->fetchObject()) {
+        $map[$row->id_job][] = $row->skill_name;
+    }
+    return $map;
+}
+
+
+// Fusionne Experience + Education (côté "pro", droite) et life_events
+// (côté "perso", gauche) en une seule chronologie du Changelog (#resume,
+// une ligne centrale unique façon fourel.eu/timeline.css) : tous les
+// items sont triés ensemble, plus récent en premier, et gardent juste un
+// type + un côté d'affichage. Education n'a que des années -> normalisée
+// en fin d'année pour être comparable aux dates complètes d'Experience ;
+// un poste toujours en cours (end_date NULL) est traité comme
+// "aujourd'hui" pour rester en tête.
+function build_career_timeline(array $experiences, array $educations, array $life_events){
+    $items = [];
+    foreach ($experiences as $exp) {
+        $items[] = (object) [
+            'type' => 'experience',
+            'side' => 'right',
+            'sort_date' => $exp->end_date ?: date('Y-m-d'),
+            'data' => $exp,
+        ];
+    }
+    foreach ($educations as $edu) {
+        $year = $edu->end_date_class ?: $edu->start_date_class;
+        $items[] = (object) [
+            'type' => 'education',
+            'side' => 'right',
+            'sort_date' => $year . '-12-31',
+            'data' => $edu,
+        ];
+    }
+    foreach ($life_events as $event) {
+        $items[] = (object) [
+            'type' => 'life_event',
+            'side' => 'left',
+            'sort_date' => $event->event_date,
+            'data' => $event,
+        ];
+    }
+    usort($items, function ($a, $b) { return strcmp($b->sort_date, $a->sort_date); });
+    return $items;
+}
 
 function get_educations($profile_id = null){
     $req = run_profile_filtered_query(

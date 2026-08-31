@@ -11,6 +11,7 @@ if (empty($achievements)) {
     $achievements = [''];
 }
 $checked_profile_ids = $is_edit ? get_item_profile_ids('experience', $item->id_job) : [];
+$checked_skill_ids = $is_edit ? get_experience_skill_ids($item->id_job) : [];
 ?>
 <div class="modal fade" id="<?= $modal_id ?>" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg">
@@ -75,6 +76,8 @@ $checked_profile_ids = $is_edit ? get_item_profile_ids('experience', $item->id_j
             </div>
             <button type="button" class="btn btn-sm btn-outline-secondary add-achievement">+ Ligne</button>
           </div>
+
+          <?php include '_experience_skills_checkboxes.php'; ?>
 
           <?php include '_cv_profiles_checkboxes.php'; ?>
         </div>

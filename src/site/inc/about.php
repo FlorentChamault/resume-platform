@@ -10,7 +10,7 @@
 
    			<div class="intro-info">
 
-   				<img src="images/profile-pic.jpg" alt="<?= htmlspecialchars($profile->full_name ?? '') ?>">
+   				<img src="<?= htmlspecialchars($profile->photo ?: 'images/profile-pic.jpg') ?>" alt="<?= htmlspecialchars($profile->full_name ?? '') ?>">
 
    				<!-- introduction est rédigé depuis le bo (auteur de confiance),
    				     peut contenir du HTML basique (<br>) -> pas d'échappement ici -->
@@ -24,33 +24,41 @@
 
    		<div class="col-twelve">
 
-   			<h3>Profile</h3>
-   			<?php if (!empty(trim($profile->p_description ?? ''))): ?>
-   			<p><?= htmlspecialchars(trim($profile->p_description)) ?></p>
-   			<?php endif; ?>
+   			<!-- .about-content : wrapper attendu par le CSS du thème
+   			     (poppins-bold, majuscules, espacement) pour ce titre et
+   			     cette liste — absent jusqu'ici, ce bloc s'affichait donc
+   			     avec la typo générique au lieu du style prévu. -->
+   			<div class="about-content">
 
-   			<ul class="info-list">
-   				<li>
-   					<strong>Fullname:</strong>
-   					<span><?= htmlspecialchars($profile->full_name ?? '') ?></span>
-   				</li>
-   				<?php if (!empty($profile->born_date)): ?>
-   				<li>
-   					<strong>Birth Date:</strong>
-   					<span><?= htmlspecialchars($profile->born_date) ?></span>
-   				</li>
+   				<h3>Profile</h3>
+   				<?php if (!empty(trim($profile->p_description ?? ''))): ?>
+   				<p><?= htmlspecialchars(trim($profile->p_description)) ?></p>
    				<?php endif; ?>
-   				<li>
-   					<strong>Job:</strong>
-   					<span><?= htmlspecialchars(implode(', ', array_filter([$profile->title ?? null, $profile->title2 ?? null, $profile->title3 ?? null]))) ?></span>
-   				</li>
-   				<?php if (!empty($profile->email)): ?>
-   				<li>
-   					<strong>Email:</strong>
-   					<span><?= htmlspecialchars($profile->email) ?></span>
-   				</li>
-   				<?php endif; ?>
-   			</ul> <!-- /info-list -->
+
+   				<ul class="info-list">
+   					<li>
+   						<strong>Fullname:</strong>
+   						<span><?= htmlspecialchars($profile->full_name ?? '') ?></span>
+   					</li>
+   					<?php if (!empty($profile->born_date)): ?>
+   					<li>
+   						<strong>Birth Date:</strong>
+   						<span><?= htmlspecialchars($profile->born_date) ?></span>
+   					</li>
+   					<?php endif; ?>
+   					<li>
+   						<strong>Job:</strong>
+   						<span><?= htmlspecialchars(implode(', ', array_filter([$profile->title ?? null, $profile->title2 ?? null, $profile->title3 ?? null]))) ?></span>
+   					</li>
+   					<?php if (!empty($profile->email)): ?>
+   					<li>
+   						<strong>Email:</strong>
+   						<span><?= htmlspecialchars($profile->email) ?></span>
+   					</li>
+   					<?php endif; ?>
+   				</ul> <!-- /info-list -->
+
+   			</div> <!-- /about-content -->
 
    		</div>
 

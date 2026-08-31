@@ -1,4 +1,67 @@
 <?php
+
+// Même emplacement/convention que PROJECTS_UPLOAD_DIR (write_projects.func.php) :
+// écrit directement dans le docroot cv.example.com, servi statiquement par nginx.
+define('PROFILE_UPLOAD_DIR', __DIR__ . '/../../../cv.example.com/uploads/profile/');
+
+// Filet de sécurité serveur derrière le redimensionnement JS (views_profile.php) :
+// si JS est désactivé ou échoue, un fichier trop lourd/trop grand passe
+// quand même la limite du proxy en amont (413 sinon) -> on le retraite ici
+// via GD (redécoder + réencoder retire aussi les EXIF/GPS de la photo
+// d'origine, GD ne les recopie pas).
+function save_uploaded_profile_photo()
+{
+    if (empty($_FILES['photo']['name']) || $_FILES['photo']['error'] !== UPLOAD_ERR_OK) {
+        return null;
+    }
+    if (!is_dir(PROFILE_UPLOAD_DIR)) {
+        mkdir(PROFILE_UPLOAD_DIR, 0755, true);
+    }
+
+    $tmp = $_FILES['photo']['tmp_name'];
+    $info = @getimagesize($tmp);
+    if (!$info) {
+        return null;
+    }
+
+    switch ($info[2]) {
+        case IMAGETYPE_JPEG:
+            $src = @imagecreatefromjpeg($tmp);
+            break;
+        case IMAGETYPE_PNG:
+            $src = @imagecreatefrompng($tmp);
+            break;
+        case IMAGETYPE_WEBP:
+            $src = @imagecreatefromwebp($tmp);
+            break;
+        case IMAGETYPE_GIF:
+            $src = @imagecreatefromgif($tmp);
+            break;
+        default:
+            return null;
+    }
+    if (!$src) {
+        return null;
+    }
+
+    $maxDim = 1000;
+    $width = imagesx($src);
+    $height = imagesy($src);
+    $scale = min(1, $maxDim / max($width, $height));
+    $newWidth = max(1, (int) round($width * $scale));
+    $newHeight = max(1, (int) round($height * $scale));
+
+    $dst = imagecreatetruecolor($newWidth, $newHeight);
+    imagecopyresampled($dst, $src, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
+    imagedestroy($src);
+
+    $filename = bin2hex(random_bytes(8)) . '.jpg';
+    imagejpeg($dst, PROFILE_UPLOAD_DIR . $filename, 85);
+    imagedestroy($dst);
+
+    return 'uploads/profile/' . $filename;
+}
+
 if (isset($_POST['update_profile'])) {
 
     $full_name = trim($_POST['full_name'] ?? '');
@@ -18,14 +81,15 @@ if (isset($_POST['update_profile'])) {
     if (empty($full_name)) {
         flash('error', 'Le nom complet est obligatoire.');
     } else {
-        update_profile($full_name, $title, $title2, $title3, $born_date, $introduction, $p_description, $news, $email, $phone, $social_network1, $social_network2, $social_network3);
+        $photo = save_uploaded_profile_photo();
+        update_profile($full_name, $title, $title2, $title3, $born_date, $introduction, $p_description, $news, $email, $phone, $social_network1, $social_network2, $social_network3, $photo);
         flash('success', 'Profil mis à jour.');
     }
     header('Location: index.php?page=views_profile');
     exit;
 }
 
-function update_profile($full_name, $title, $title2, $title3, $born_date, $introduction, $p_description, $news, $email, $phone, $social_network1, $social_network2, $social_network3)
+function update_profile($full_name, $title, $title2, $title3, $born_date, $introduction, $p_description, $news, $email, $phone, $social_network1, $social_network2, $social_network3, $photo = null)
 {
     global $db;
     $p = [
@@ -50,7 +114,11 @@ function update_profile($full_name, $title, $title2, $title3, $born_date, $intro
     $sql = "UPDATE profile SET full_name = :full_name, title = :title, title2 = :title2, title3 = :title3,
             born_date = :born_date, introduction = :introduction, p_description = :p_description,
             news = :news, email = :email, phone = :phone, social_network1 = :social_network1,
-            social_network2 = :social_network2, social_network3 = :social_network3";
+            social_network2 = :social_network2, social_network3 = :social_network3"
+            . ($photo !== null ? ', photo = :photo' : '');
+    if ($photo !== null) {
+        $p['photo'] = $photo;
+    }
     $req = $db->prepare($sql);
     $req->execute($p);
 }

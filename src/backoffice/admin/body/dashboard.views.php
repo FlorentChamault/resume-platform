@@ -90,6 +90,12 @@
                 </a>
             </li>
             <li class="nav-item">
+                <a class="nav-link" href="index.php?page=views_life_events">
+                    <i class="fas fa-fw fa-plane"></i>
+                    <span>Voyages &amp; Loisirs</span>
+                </a>
+            </li>
+            <li class="nav-item">
                 <a class="nav-link" href="index.php?page=views_profile">
                     <i class="fas fa-fw fa-user"></i>
                     <span>Profile</span>

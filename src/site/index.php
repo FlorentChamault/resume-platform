@@ -20,7 +20,10 @@ $cv_profile_id = $cv_profile->id_profile ?? null;
 
 $skills = get_skills($cv_profile_id);
 $experiences = get_experiences($cv_profile_id);
+$experience_skills = get_experience_skills(array_column($experiences, 'id_job'));
 $educations = get_educations($cv_profile_id);
+$life_events = get_life_events();
+$career_timeline = build_career_timeline($experiences, $educations, $life_events);
 $competencies = get_competencies();
 $projects = get_projects($cv_profile_id);
 
@@ -28,8 +31,8 @@ include 'inc/header.php';
 include 'inc/nav.php';
 include 'inc/hero.php';
 include 'inc/about.php';
-include 'inc/skills.php';
 include 'inc/resume.php';
+include 'inc/skills.php';
 include 'inc/portfolio.php';
 include 'inc/competencies.php';
 include 'inc/contact.php';

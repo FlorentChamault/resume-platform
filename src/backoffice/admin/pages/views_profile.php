@@ -6,7 +6,7 @@
         </div>
         <div class="card-body">
             <?php if ($profile): ?>
-            <form method="post">
+            <form method="post" enctype="multipart/form-data">
                 <div class="row mb-3">
                     <div class="col-md-6">
                         <label class="form-label" for="full_name">Nom &amp; Prénom</label>
@@ -15,6 +15,17 @@
                     <div class="col-md-6">
                         <label class="form-label" for="born_date">Date de naissance</label>
                         <input class="form-control" value="<?= htmlspecialchars($profile->born_date ?? '') ?>" id="born_date" name="born_date" type="date">
+                    </div>
+                </div>
+
+                <div class="row mb-3 align-items-center">
+                    <div class="col-auto">
+                        <img src="https://cv.example.com/<?= htmlspecialchars($profile->photo ?: 'images/profile-pic.jpg') ?>" width="80" height="80" class="rounded-circle" style="object-fit: cover;" alt="Photo actuelle">
+                    </div>
+                    <div class="col">
+                        <label class="form-label" for="photo">Photo de profil</label>
+                        <input class="form-control" id="photo" name="photo" type="file" accept="image/*">
+                        <div class="form-text" id="photo-help">Laisser vide pour garder la photo actuelle. Redimensionnée automatiquement avant l'envoi.</div>
                     </div>
                 </div>
 
@@ -92,3 +103,54 @@
         </div>
     </div>
 </div>
+
+<script>
+// Une vraie photo (souvent 3-15 Mo, dimensions énormes) dépasse la limite
+// par défaut du proxy en amont bien avant PHP -> on la redimensionne côté
+// navigateur (max 1000px, réencodée en JPEG) avant l'envoi. Ça retire au
+// passage les métadonnées EXIF/GPS de la photo d'origine.
+(function () {
+    var input = document.getElementById('photo');
+    var help = document.getElementById('photo-help');
+    if (!input) return;
+
+    function resizeImageFile(file, maxDim, quality) {
+        return new Promise(function (resolve, reject) {
+            var img = new Image();
+            var url = URL.createObjectURL(file);
+            img.onload = function () {
+                URL.revokeObjectURL(url);
+                var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                var w = Math.round(img.width * scale);
+                var h = Math.round(img.height * scale);
+                var canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                canvas.toBlob(function (blob) {
+                    if (!blob) { reject(new Error('resize failed')); return; }
+                    resolve(blob);
+                }, 'image/jpeg', quality);
+            };
+            img.onerror = reject;
+            img.src = url;
+        });
+    }
+
+    input.addEventListener('change', function () {
+        var file = input.files[0];
+        if (!file) return;
+
+        help.textContent = 'Redimensionnement en cours...';
+        resizeImageFile(file, 1000, 0.85).then(function (blob) {
+            var resized = new File([blob], 'profile.jpg', { type: 'image/jpeg' });
+            var dt = new DataTransfer();
+            dt.items.add(resized);
+            input.files = dt.files;
+            help.textContent = 'Prêt à l\'envoi (' + Math.round(blob.size / 1024) + ' Ko, redimensionnée).';
+        }).catch(function () {
+            help.textContent = 'Redimensionnement impossible, envoi du fichier original (peut échouer si trop volumineux).';
+        });
+    });
+})();
+</script>
