@@ -6,10 +6,15 @@ error_reporting(E_ALL);
 include 'functions.php';
 enforce_ip_block_or_redirect();
 
-log_visit($_SERVER['REQUEST_URI'] ?? '/');
+// admin_preview=1 : chargé dans l'iframe du Customizer couleurs (bo) ->
+// pas une vraie visite, ne pas polluer les stats.
+if (empty($_GET['admin_preview'])) {
+    log_visit($_SERVER['REQUEST_URI'] ?? '/');
+}
 
 $profile = get_profile()[0] ?? null;
 $socials = get_social_links($profile);
+$site_colors = get_site_colors();
 
 // Profils CV : ?profile=devops filtre expérience/formation/skills/projets
 // sur ce qui a été rattaché à ce profil dans le bo. Profil inconnu ou

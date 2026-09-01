@@ -6,8 +6,8 @@
    		<div class="top-bar">
    			<a class="menu-toggle" href="#"><span>Menu</span></a>
 
-	   		<div class="">
-		         <h1><a style="color:white;;font-weight:bold">FC</a></h1>
+	   		<div class="brand">
+		         <h1><a>FC</a></h1>
 		      </div>
 
 		   	<nav id="main-nav-wrap">

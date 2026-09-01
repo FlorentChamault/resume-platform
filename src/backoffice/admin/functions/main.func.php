@@ -3,7 +3,7 @@ function get_experiences(){
 
 global $db;
 
-$req = $db ->query("SELECT * FROM experience ORDER BY end_date DESC;");
+$req = $db ->query("SELECT * FROM experience ORDER BY (end_date IS NULL) DESC, pinned_top DESC, end_date DESC, start_date DESC;");
 
 $results = [];
 while($rows = $req->fetchObject()){
@@ -41,7 +41,7 @@ function get_groups_skills(){
 
 global $db;
 
-$req = $db ->query("SELECT * FROM skill_group;");
+$req = $db ->query("SELECT * FROM skill_group ORDER BY order_group ASC;");
 
 $results = [];
 while($rows = $req->fetchObject()){

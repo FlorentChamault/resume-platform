@@ -107,6 +107,12 @@
                     <span>CV Profiles</span>
                 </a>
             </li>
+            <li class="nav-item">
+                <a class="nav-link" href="index.php?page=views_colors">
+                    <i class="fas fa-fw fa-palette"></i>
+                    <span>Couleurs</span>
+                </a>
+            </li>
 
             <hr class="sidebar-divider">
 

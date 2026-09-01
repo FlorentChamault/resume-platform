@@ -40,7 +40,7 @@
 <div class="contact">
     <?php if (!empty($profile->email)): ?><span><?= htmlspecialchars($profile->email) ?></span><?php endif; ?>
     <?php if (!empty($profile->phone)): ?><span><?= htmlspecialchars($profile->phone) ?></span><?php endif; ?>
-    <span>cv.example.com</span>
+    <span><?= htmlspecialchars(preg_replace('#^https?://#', '', CV_BASE_URL)) ?></span>
 </div>
 
 <?php $intro = trim(strip_tags(str_replace(['<br>', '<br/>', '<br />'], "\n", $profile->introduction ?? ''))); ?>

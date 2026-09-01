@@ -1,7 +1,14 @@
 <?php
 
-$siteOwnersEmail = 'redacted@example.com';
+// Destinataire = profile.email (géré depuis le bo), pas d'adresse en dur.
+require __DIR__ . '/../functions.php';
+$profile = get_profile()[0] ?? null;
+$siteOwnersEmail = $profile->email ?? '';
 
+if ($siteOwnersEmail === '') {
+    http_response_code(500);
+    die('Contact form misconfigured: no profile email set.');
+}
 
 if($_POST) {
 

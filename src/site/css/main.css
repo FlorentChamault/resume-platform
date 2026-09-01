@@ -70,7 +70,7 @@ html, body {
 	height: 100%;
 }
 body {
-	background: #151515;
+	background: var(--bg-color, #151515);
 	font-family: "lora-regular", serif;
 	font-size: 1.7rem;
 	line-height: 3rem;
@@ -90,7 +90,7 @@ a, a:visited {
 	transition: all 0.3s ease-in-out;
 }
 a:hover, a:focus, a:active {
-	color: #FF0077;
+	color: var(--accent-color, #FF0077);
 	outline: 0;
 }
 
@@ -102,7 +102,7 @@ a:hover, a:focus, a:active {
  */
 h1, h2, h3, h4, h5, h6, .h01, .h02, .h03, .h04, .h05, .h06 {
 	font-family: "poppins-semibold", sans-serif;
-	color: #313131;
+	color: var(--dark-color, #313131);
 	font-style: normal;
 	text-rendering: optimizeLegibility;
 	margin-bottom: 2.1rem;
@@ -189,7 +189,7 @@ blockquote:before {
 	font-size: 8rem;
 	line-height: 0px;
 	margin: 0;
-	color: #313131;
+	color: var(--dark-color, #313131);
 	font-family: arial, sans-serif;
 	position: absolute;
 	top: 3rem;
@@ -301,7 +301,7 @@ ul.disc li::before {
 	width: 8px;
 	height: 8px;
 	border-radius: 50%;
-	background: #FF0077;
+	background: var(--accent-color, #FF0077);
 	position: absolute;
 	left: -17px;
 	top: 11px;
@@ -309,7 +309,7 @@ ul.disc li::before {
 }
 dt {
 	margin: 0;
-	color: #FF0077;
+	color: var(--accent-color, #FF0077);
 }
 dd {
 	margin: 0 0 0 2rem;
@@ -331,7 +331,7 @@ th, td {
 	border-bottom: 1px solid #E8E8E8;
 }
 th {
-	color: #313131;
+	color: var(--dark-color, #313131);
 	font-family: "poppins-bold", sans-serif;
 }
 td {
@@ -429,7 +429,7 @@ img.pull-left {
 	display: none;
 }
 .pace .pace-progress {
-	background: #FF0077;
+	background: var(--accent-color, #FF0077);
 	position: fixed;
 	z-index: 900;
 	top: 0;
@@ -450,7 +450,7 @@ img.pull-left {
 	left: 0;
 	right: 0;
 	bottom: 0;
-	background: #151515;
+	background: var(--bg-color, #151515);
 	z-index: 800;
 	height: 100%;
 	width: 100%;
@@ -472,7 +472,7 @@ img.pull-left {
 	border-top: 11px solid rgba(255, 255, 255, 0.1);
 	border-right: 11px solid rgba(255, 255, 255, 0.1);
 	border-bottom: 11px solid rgba(255, 255, 255, 0.1);
-	border-left: 11px solid #FF0077;
+	border-left: 11px solid var(--accent-color, #FF0077);
 	-webkit-animation: load 1.1s infinite linear;
 	animation: load 1.1s infinite linear;
 	display: block;
@@ -525,7 +525,7 @@ select {
 	border: 0;
 	outline: none;
 	vertical-align: middle;
-	color: #313131;
+	color: var(--dark-color, #313131);
 	font-family: "poppins-regular", sans-serif;
 	font-size: 1.5rem;
 	line-height: 3rem;
@@ -595,7 +595,7 @@ input[type="password"]:focus,
 textarea:focus,
 select:focus {
 	color: #cc005f;
-	border-bottom: 1px solid #FF0077;
+	border-bottom: 1px solid var(--accent-color, #FF0077);
 }
 label, legend {
 	font-family: "poppins-bold", sans-serif;
@@ -661,7 +661,7 @@ input[type="button"] {
 	padding: 0 3rem;
 	margin: 0 .3rem 1.2rem 0;
 	background: #d8d8d8;
-	color: #313131;
+	color: var(--dark-color, #313131);
 	text-decoration: none;
 	cursor: pointer;
 	text-align: center;
@@ -694,7 +694,7 @@ button.button-primary,
 input[type="submit"].button-primary,
 input[type="reset"].button-primary,
 input[type="button"].button-primary {
-	background: #313131;
+	background: var(--dark-color, #313131);
 	color: #FFFFFF;
 }
 .button.button-primary:hover,
@@ -726,7 +726,7 @@ button.large, .button.large {
 }
 button.stroke, .button.stroke {
 	background: transparent !important;
-	border: 3px solid #313131;
+	border: 3px solid var(--dark-color, #313131);
 	line-height: 4.8rem;
 }
 button.stroke.medium, .button.stroke.medium {
@@ -736,8 +736,8 @@ button.stroke.large, .button.stroke.large {
 	line-height: 5.4rem !important;
 }
 button.stroke:hover, .button.stroke:hover {
-	border: 3px solid #FF0077;
-	color: #FF0077;
+	border: 3px solid var(--accent-color, #FF0077);
+	color: var(--accent-color, #FF0077);
 }
 button::-moz-focus-inner, input::-moz-focus-inner {
 	border: 0;
@@ -804,7 +804,7 @@ button::-moz-focus-inner, input::-moz-focus-inner {
 	line-height: 6rem;
 	text-indent: 0;
 	background: transparent;
-	color: #313131;
+	color: var(--dark-color, #313131);
 }
 
 /**
@@ -925,7 +925,7 @@ button::-moz-focus-inner, input::-moz-focus-inner {
 	color: #252525;
 }
 .stats-tabs li a:hover {
-	color: #FF0077;
+	color: var(--accent-color, #FF0077);
 }
 .stats-tabs li a em {
 	display: block;
@@ -956,14 +956,14 @@ button::-moz-focus-inner, input::-moz-focus-inner {
 	left: 0;
 	top: -3rem;
 	font-family: "poppins-bold", sans-serif;
-	color: #313131;
+	color: var(--dark-color, #313131);
 	text-transform: uppercase;
 	letter-spacing: .2rem;
 	font-size: 1.5rem;
 	line-height: 2.4rem;
 }
 .skill-bars li .progress {
-	background: #313131;
+	background: var(--dark-color, #313131);
 	position: relative;
 	height: 100%;
 }
@@ -976,7 +976,7 @@ button::-moz-focus-inner, input::-moz-focus-inner {
 	color: white;
 	font-size: 1.1rem;
 	line-height: 1;
-	background: #313131;
+	background: var(--dark-color, #313131);
 	padding: .6rem .6rem;
 	border-radius: 3px;
 }
@@ -987,7 +987,7 @@ button::-moz-focus-inner, input::-moz-focus-inner {
 	margin-left: -5px;
 	border-right: 5px solid transparent;
 	border-left: 5px solid transparent;
-	border-top: 5px solid #313131;
+	border-top: 5px solid var(--dark-color, #313131);
 	content: "";
 }
 
@@ -1036,12 +1036,12 @@ button::-moz-focus-inner, input::-moz-focus-inner {
 .section-intro h1 {
 	font-family: "poppins-semibold", serif;
 	font-size: 3.6rem;
-	color: #313131;
+	color: var(--dark-color, #313131);
 	line-height: 1.25;
 	margin-bottom: 1.2rem;
 }
 .section-intro h5 {
-	color: #FF0077;
+	color: var(--accent-color, #FF0077);
 	font-size: 1.6rem;
 	line-height: 1.875;
 	margin-bottom: 0.3rem;
@@ -1138,7 +1138,7 @@ header .logo a {
 }
 .menu-toggle span {
 	display: block;
-	background-color: #FF0077;
+	background-color: var(--accent-color, #FF0077);
 	width: 24px;
 	height: 3px;
 	margin-top: -1.5px;
@@ -1196,7 +1196,7 @@ header .logo a {
 	background-color: rgba(255, 0, 119, 0);
 }
 .menu-toggle.is-clicked span::before, .menu-toggle.is-clicked span::after {
-	background-color: #ff0077;
+	background-color: var(--accent-color, #FF0077);
 	-moz-transition-delay: 0s, 0.2s;
 	-o-transition-delay: 0s, 0.2s;
 	-webkit-transition-delay: 0s, 0.2s;
@@ -1252,12 +1252,12 @@ header .logo a {
 	border: none;
 }
 .main-navigation li a:hover {
-	color: #FF0077;
+	color: var(--accent-color, #FF0077);
 	padding-left: 1rem;
 }
 .main-navigation li.current > a {
 	background: none;
-	color: #FF0077;
+	color: var(--accent-color, #FF0077);
 }
 
 /**
@@ -1294,7 +1294,7 @@ header .logo a {
  * ------------------------------------------------------------------- 
  */
 #intro {
-	background: #151515 url(../images/intro-bg.jpg) no-repeat center bottom;
+	background: var(--bg-color, #151515) url(../images/intro-bg.jpg) no-repeat center bottom;
 	-webkit-background-size: cover;
 	-moz-background-size: cover;
 	background-size: cover;
@@ -1493,7 +1493,7 @@ SKILL SECTION
  * ---------------------------------------------------------------  */
 
 #skill {
-	/* background: #151515 url(../images/intro-bg.jpg) no-repeat center bottom; */
+	/* background: var(--bg-color, #151515) url(../images/intro-bg.jpg) no-repeat center bottom; */
 	-webkit-background-size: cover;
 	-moz-background-size: cover;
 	background-size: cover;
@@ -1525,7 +1525,7 @@ SKILL SECTION
 	color: white;
 }
 #skill .section-intro h5 {
-	color: #FF0077;
+	color: var(--accent-color, #FF0077);
 }
 #skill .section-intro p {
 	color: rgba(255, 255, 255, 0.7);
@@ -1558,7 +1558,7 @@ PROFILE
 }
 .profile-content .info-list li strong {
 	font-family: "poppins-bold", sans-serif;
-	color: #313131;
+	color: var(--dark-color, #313131);
 	text-transform: uppercase;
 	letter-spacing: .2rem;
 	font-size: 1.5rem;
@@ -1627,7 +1627,7 @@ PROFILE
 }
 .about-content .info-list li strong {
 	font-family: "poppins-bold", sans-serif;
-	color: #313131;
+	color: var(--dark-color, #313131);
 	text-transform: uppercase;
 	letter-spacing: .2rem;
 	font-size: 1.5rem;
@@ -1719,7 +1719,7 @@ PROFILE
 	text-align: center;
 }
 #resume .resume-header h2 {
-	color: #FF0077;
+	color: var(--accent-color, #FF0077);
 }
 
 #resume .resume-timeline {
@@ -1748,7 +1748,7 @@ PROFILE
 	height: 4.8rem;
 	width: 4.8rem;
 	line-height: 4.8rem;
-	background: #313131;
+	background: var(--dark-color, #313131);
 	border-radius: 50%;
 	text-align: center;
 	color: #FFFFFF;
@@ -2157,7 +2157,7 @@ PROFILE
 	margin-left: -40px;
 }
 .section-ads h2 a, .section-ads h2 a:visited {
-	color: #313131;
+	color: var(--dark-color, #313131);
 }
 .section-ads span {
 	color: #3F0D39;
@@ -2185,7 +2185,7 @@ PROFILE
  * ------------------------------------------------------------------- 
  */
 #services {
-	background: #313131 url(../images/bg.jpg) no-repeat center;
+	background: var(--dark-color, #313131) url(../images/bg.jpg) no-repeat center;
 	-webkit-background-size: cover;
 	-moz-background-size: cover;
 	background-size: cover;
@@ -2200,7 +2200,7 @@ PROFILE
 	left: 0;
 	width: 100%;
 	height: 100%;
-	background: #151515;
+	background: var(--bg-color, #151515);
 	opacity: .9;
 }
 
@@ -2212,7 +2212,7 @@ PROFILE
 	color: white;
 }
 #services .section-intro h5 {
-	color: #FF0077;
+	color: var(--accent-color, #FF0077);
 }
 #services .section-intro p {
 	color: rgba(255, 255, 255, 0.7);
@@ -2234,7 +2234,7 @@ PROFILE
 }
 .services-list .icon i {
 	font-size: 5.4rem;
-	color: #FF0077;
+	color: var(--accent-color, #FF0077);
 }
 .services-list h3 {
 	color: #FFFFFF;
@@ -2262,7 +2262,7 @@ PROFILE
 	background: #FFFFFF;
 }
 .owl-theme .owl-controls .owl-page.active span {
-	background: #FF0077;
+	background: var(--accent-color, #FF0077);
 }
 
 
@@ -2340,7 +2340,7 @@ PROFILE
  * ------------------------------------------------------------------- 
  */
 #contact {
-	background: #151515;
+	background: var(--bg-color, #151515);
 	padding-top: 12rem;
 	padding-bottom: 7.2rem;
 }
@@ -2348,7 +2348,7 @@ PROFILE
 	color: white;
 }
 #contact .section-intro h5 {
-	color: #FF0077;
+	color: var(--accent-color, #FF0077);
 }
 #contact .section-intro p {
 	color: rgba(255, 255, 255, 0.7);
@@ -2401,7 +2401,7 @@ PROFILE
 	padding: 0 2rem;
 	margin: 0;
 	color: #FFFFFF;
-	background: #FF0077;
+	background: var(--accent-color, #FF0077);
 }
 #contact form .form-field label::after {
 	position: absolute;
@@ -2410,7 +2410,7 @@ PROFILE
 	margin-top: -6px;
 	border-top: 5px solid transparent;
 	border-bottom: 5px solid transparent;
-	border-right: 5px solid #FF0077;
+	border-right: 5px solid var(--accent-color, #FF0077);
 	content: "";
 }
 #contact input[type="text"],
@@ -2432,7 +2432,7 @@ PROFILE
 #contact input[type="text"]:focus,
 #contact input[type="password"]:focus,
 #contact input[type="email"]:focus {
-	border-color: #FF0077;
+	border-color: var(--accent-color, #FF0077);
 	color: #FFFFFF;
 }
 #contact textarea {
@@ -2440,7 +2440,7 @@ PROFILE
 	padding: 1.8rem 2rem;
 }
 #contact textarea:focus {
-	border-color: #FF0077;
+	border-color: var(--accent-color, #FF0077);
 	color: #FFFFFF;
 }
 #contact button.submitform {
@@ -2452,7 +2452,7 @@ PROFILE
 	padding: 0 3rem;
 	margin-top: 4.8rem;
 	width: 100%;
-	background: #FF0077;
+	background: var(--accent-color, #FF0077);
 	color: #FFFFFF;
 }
 #contact button.submitform:hover, #contact button.submitform:focus {
@@ -2470,7 +2470,7 @@ PROFILE
 	color: #fa0003;
 }
 #message-success {
-	color: #FF0077;
+	color: var(--accent-color, #FF0077);
 }
 #message-warning i, #message-success i {
 	margin-right: 10px;
@@ -2515,7 +2515,7 @@ PROFILE
 	color: #FFFFFF;
 }
 .contact-info h5 {
-	color: #FF0077;
+	color: var(--accent-color, #FF0077);
 }
 
 /**
@@ -2589,7 +2589,7 @@ footer a, footer a:visited {
 	color: #FFFFFF;
 }
 footer a:hover, footer a:focus {
-	color: #FF0077;
+	color: var(--accent-color, #FF0077);
 }
 footer .row {
 	max-width: 900px;

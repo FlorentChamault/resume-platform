@@ -2,11 +2,25 @@
 
 session_start();
 
-$dbhost = getenv('DB_HOST') ?: 'REDACTED_DB_HOST';
+// Pas de vraies valeurs de prod en dur ici : ces fallbacks ne servent que
+// pour un dev local sans .env, alignés sur .env.example. En prod/CI,
+// DB_HOST/DB_NAME/DB_USER/DB_PASS sont toujours fournis par l'environnement
+// (docker-compose.yml).
+$dbhost = getenv('DB_HOST') ?: 'db';
 $dbname = getenv('DB_NAME') ?: 'cv';
 $dbuser = getenv('DB_USER') ?: 'cv_user';
-$dbpass = getenv('DB_PASS') ?: 'REDACTED_DB_PASSWORD';
+$dbpass = getenv('DB_PASS') ?: 'changeme_local_dev';
 
+// Origine du bo (utilisée pour valider les postMessage de la preview live
+// des couleurs, voir inc/header.php) -> à définir dans .env si le
+// déploiement n'utilise pas bo.example.com.
+if (!defined('BO_BASE_URL')) {
+    define('BO_BASE_URL', rtrim(getenv('BO_BASE_URL') ?: 'https://bo.example.com', '/'));
+}
+// URL publique de ce site lui-même (référencée par ex. dans le footer du PDF).
+if (!defined('CV_BASE_URL')) {
+    define('CV_BASE_URL', rtrim(getenv('CV_BASE_URL') ?: 'https://cv.example.com', '/'));
+}
 
 try{
 	$db = new PDO('mysql:host='.$dbhost.';dbname='.$dbname,$dbuser,$dbpass,array(PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8mb4', PDO::ATTR_ERRMODE => PDO::ERRMODE_WARNING));
@@ -34,13 +48,16 @@ function run_profile_filtered_query($sql_all, $sql_filtered, $profile_id){
     return $db->query($sql_all);
 }
 
+// (end_date IS NULL) DESC fait remonter les postes "Présent" en tête (NULL
+// trie sinon en dernier avec un simple end_date DESC) ; pinned_top permet
+// de choisir lequel passe devant en cas de plusieurs postes "Présent" à la fois.
 function get_experiences($profile_id = null){
     $req = run_profile_filtered_query(
-        "SELECT * FROM experience ORDER BY end_date DESC;",
+        "SELECT * FROM experience ORDER BY (end_date IS NULL) DESC, pinned_top DESC, end_date DESC, start_date DESC;",
         "SELECT experience.* FROM experience
          JOIN profile_items ON profile_items.item_type = 'experience' AND profile_items.item_id = experience.id_job
          WHERE profile_items.profile_id = :profile_id
-         ORDER BY experience.end_date DESC;",
+         ORDER BY (experience.end_date IS NULL) DESC, experience.pinned_top DESC, experience.end_date DESC, experience.start_date DESC;",
         $profile_id
     );
 
@@ -88,26 +105,34 @@ function get_experience_skills(array $job_ids){
 // (côté "perso", gauche) en une seule chronologie du Changelog (#resume,
 // une ligne centrale unique façon fourel.eu/timeline.css) : tous les
 // items sont triés ensemble, plus récent en premier, et gardent juste un
-// type + un côté d'affichage. Education n'a que des années -> normalisée
-// en fin d'année pour être comparable aux dates complètes d'Experience ;
-// un poste toujours en cours (end_date NULL) est traité comme
-// "aujourd'hui" pour rester en tête.
+// type + un côté d'affichage. Chaque item porte une vraie période
+// [start, end] (education n'a que des années -> bornée au 1er janvier /
+// 31 décembre ; un poste toujours en cours (end_date NULL) est traité
+// comme "aujourd'hui" ; un événement ponctuel a start = end = sa date).
+//
+// Un événement ponctuel (voyage, certif...) qui tombe DANS la période
+// d'une expérience/formation est positionné juste devant elle plutôt que
+// trié par la seule date de fin de cette dernière -> sinon un poste de
+// longue durée (ex: avril 2025 - mai 2026) fait paraître "plus récent"
+// n'importe quel événement survenu pendant sa durée (ex: voyage en avril
+// 2026), même si ce poste continue encore après cet événement.
 function build_career_timeline(array $experiences, array $educations, array $life_events){
     $items = [];
     foreach ($experiences as $exp) {
         $items[] = (object) [
             'type' => 'experience',
             'side' => 'right',
-            'sort_date' => $exp->end_date ?: date('Y-m-d'),
+            'start' => $exp->start_date ?: $exp->end_date,
+            'end' => $exp->end_date ?: date('Y-m-d'),
             'data' => $exp,
         ];
     }
     foreach ($educations as $edu) {
-        $year = $edu->end_date_class ?: $edu->start_date_class;
         $items[] = (object) [
             'type' => 'education',
             'side' => 'right',
-            'sort_date' => $year . '-12-31',
+            'start' => ($edu->start_date_class ?: $edu->end_date_class) . '-01-01',
+            'end' => ($edu->end_date_class ?: $edu->start_date_class) . '-12-31',
             'data' => $edu,
         ];
     }
@@ -115,11 +140,26 @@ function build_career_timeline(array $experiences, array $educations, array $lif
         $items[] = (object) [
             'type' => 'life_event',
             'side' => 'left',
-            'sort_date' => $event->event_date,
+            'start' => $event->event_date,
+            'end' => $event->event_date,
             'data' => $event,
         ];
     }
-    usort($items, function ($a, $b) { return strcmp($b->sort_date, $a->sort_date); });
+
+    usort($items, function ($a, $b) {
+        $a_is_point = $a->type === 'life_event';
+        $b_is_point = $b->type === 'life_event';
+
+        if ($a_is_point && !$b_is_point && $a->start >= $b->start && $a->start <= $b->end) {
+            return -1;
+        }
+        if ($b_is_point && !$a_is_point && $b->start >= $a->start && $b->start <= $a->end) {
+            return 1;
+        }
+
+        return strcmp($b->end, $a->end);
+    });
+
     return $items;
 }
 
@@ -137,6 +177,20 @@ function get_educations($profile_id = null){
         $results[] = $rows;
     }
     return $results;
+}
+
+// Couleurs personnalisables depuis le bo (Apparence > Couleurs) -> ['color_accent' => '#FF0077', ...].
+// Valeur validée en hex à l'enregistrement (bo) ; ici on ne fait que
+// retomber sur le défaut si la clé est absente (première install).
+function get_site_colors(){
+    global $db;
+    $defaults = ['color_accent' => '#FF0077', 'color_dark' => '#313131', 'color_bg' => '#151515'];
+    $req = $db->query("SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('color_accent', 'color_dark', 'color_bg')");
+    $colors = $defaults;
+    while ($row = $req->fetchObject()) {
+        $colors[$row->setting_key] = $row->setting_value;
+    }
+    return $colors;
 }
 
 function get_profile(){

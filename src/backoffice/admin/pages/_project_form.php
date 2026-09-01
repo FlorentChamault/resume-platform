@@ -40,13 +40,14 @@ $checked_profile_ids = $is_edit ? get_item_profile_ids('project', $item->id_proj
           <div class="mb-3">
             <label class="form-label" for="content_<?= $modal_id ?>">Content (full article)</label>
             <textarea class="form-control" id="content_<?= $modal_id ?>" name="content" rows="8"><?= htmlspecialchars($item->content ?? '') ?></textarea>
+            <div class="form-text">Markdown supporté (titres #, listes, **gras**, code, liens...) — rendu façon README dans la modal du portfolio.</div>
           </div>
           <div class="row mb-3">
             <div class="col-6">
               <label class="form-label" for="image_<?= $modal_id ?>">Image<?= $is_edit ? ' (laisser vide pour garder l\'actuelle)' : '' ?></label>
               <input class="form-control" id="image_<?= $modal_id ?>" name="image" type="file" accept="image/*">
               <?php if ($is_edit && !empty($item->image)): ?>
-              <img src="https://cv.example.com/<?= htmlspecialchars($item->image) ?>" width="80" class="mt-2 rounded">
+              <img src="<?= CV_BASE_URL ?>/<?= htmlspecialchars($item->image) ?>" width="80" class="mt-2 rounded">
               <?php endif; ?>
             </div>
             <div class="col-6">

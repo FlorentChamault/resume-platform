@@ -1,14 +1,9 @@
 <?php
 // $item = null (Add) ou un objet experience (Edit). $modal_id fourni par l'appelant.
 $is_edit = $item !== null;
-$achievements = [];
-if ($is_edit && !empty($item->description)) {
-    if (preg_match_all('/<li[^>]*>(.*?)<\/li>/is', html_entity_decode($item->description, ENT_QUOTES), $m)) {
-        $achievements = array_map('html_entity_decode', $m[1]);
-    }
-}
-if (empty($achievements)) {
-    $achievements = [''];
+$achievement_groups = $is_edit ? parse_achievement_groups($item->description ?? '') : [];
+if (empty($achievement_groups)) {
+    $achievement_groups = [['category' => '', 'tasks' => ['']]];
 }
 $checked_profile_ids = $is_edit ? get_item_profile_ids('experience', $item->id_job) : [];
 $checked_skill_ids = $is_edit ? get_experience_skill_ids($item->id_job) : [];
@@ -54,6 +49,13 @@ $checked_skill_ids = $is_edit ? get_experience_skill_ids($item->id_job) : [];
             </div>
           </div>
 
+          <div class="mb-3 pin-top-wrap <?= (empty($item->end_date) && $is_edit) ? '' : 'd-none' ?>">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="pinned_top_<?= $modal_id ?>" name="pinned_top" value="1" <?= !empty($item->pinned_top) ? 'checked' : '' ?>>
+              <label class="form-check-label" for="pinned_top_<?= $modal_id ?>">Afficher en premier (si plusieurs postes "Présent" en même temps)</label>
+            </div>
+          </div>
+
           <div class="mb-3">
             <label class="form-label" for="logo_<?= $modal_id ?>">Logo (optionnel<?= $is_edit ? ', laisser vide pour garder l\'actuel' : '' ?>)</label>
             <input class="form-control" id="logo_<?= $modal_id ?>" name="logo" type="file" accept="image/*">
@@ -66,15 +68,28 @@ $checked_skill_ids = $is_edit ? get_experience_skill_ids($item->id_job) : [];
 
           <div class="mb-3">
             <label class="form-label">Achievements</label>
-            <div class="achievement-list">
-              <?php foreach ($achievements as $achievement): ?>
-              <div class="input-group mb-2">
-                <input class="form-control" name="achievement[]" type="text" value="<?= htmlspecialchars($achievement) ?>" placeholder="Ex: Mise en place de la CI/CD">
-                <button class="btn btn-outline-danger remove-achievement" type="button">&times;</button>
+            <div class="form-text mb-2">Une catégorie est optionnelle : laissez le champ vide pour des tâches affichées à plat, sans en-tête.</div>
+            <div class="achievement-groups" data-next-index="<?= count($achievement_groups) ?>">
+              <?php foreach ($achievement_groups as $gi => $group): ?>
+              <div class="achievement-group card card-body bg-light mb-2" data-group-index="<?= $gi ?>">
+                <div class="input-group mb-2">
+                  <span class="input-group-text">Catégorie</span>
+                  <input class="form-control" name="achievements[<?= $gi ?>][category]" type="text" value="<?= htmlspecialchars($group['category']) ?>" placeholder="Optionnel — ex: Delivery">
+                  <button class="btn btn-outline-danger remove-achievement-group" type="button">&times;</button>
+                </div>
+                <div class="achievement-tasks ms-4">
+                  <?php foreach ($group['tasks'] as $task): ?>
+                  <div class="input-group mb-2">
+                    <input class="form-control" name="achievements[<?= $gi ?>][tasks][]" type="text" value="<?= htmlspecialchars($task) ?>" placeholder="Ex: Mise en place de la CI/CD">
+                    <button class="btn btn-outline-danger remove-achievement-task" type="button">&times;</button>
+                  </div>
+                  <?php endforeach; ?>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary add-achievement-task ms-4">+ Tâche</button>
               </div>
               <?php endforeach; ?>
             </div>
-            <button type="button" class="btn btn-sm btn-outline-secondary add-achievement">+ Ligne</button>
+            <button type="button" class="btn btn-sm btn-outline-primary add-achievement-group">+ Catégorie</button>
           </div>
 
           <?php include '_experience_skills_checkboxes.php'; ?>
