@@ -10,6 +10,7 @@ log_visit($_SERVER['REQUEST_URI'] ?? '/article.php');
 
 $profile = get_profile()[0] ?? null;
 $socials = get_social_links($profile);
+$site_colors = get_site_colors();
 $cv_profile = resolve_cv_profile($_GET['profile'] ?? null);
 $cv_profiles = get_enabled_cv_profiles();
 $project = isset($_GET['slug']) ? get_project_by_slug($_GET['slug']) : null;
@@ -55,7 +56,10 @@ include 'inc/nav.php';
 				<?php if (!empty($project->image)): ?>
 				<img class="article-cover" src="<?= htmlspecialchars($project->image) ?>" alt="<?= htmlspecialchars($project->title) ?>">
 				<?php endif; ?>
-				<div class="article-body"><?= nl2br(htmlspecialchars($project->content ?? '')) ?></div>
+				<?php if (!empty($project->content)): ?>
+				<div class="markdown-source" data-target="article-body" hidden><?= htmlspecialchars($project->content) ?></div>
+				<div id="article-body" class="article-body markdown-rendered"></div>
+				<?php endif; ?>
 			</div>
 		</div>
 		<?php endif; ?>

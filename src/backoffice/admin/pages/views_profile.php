@@ -20,7 +20,7 @@
 
                 <div class="row mb-3 align-items-center">
                     <div class="col-auto">
-                        <img src="https://cv.example.com/<?= htmlspecialchars($profile->photo ?: 'images/profile-pic.jpg') ?>" width="80" height="80" class="rounded-circle" style="object-fit: cover;" alt="Photo actuelle">
+                        <img src="<?= CV_BASE_URL ?>/<?= htmlspecialchars($profile->photo ?: 'images/profile-pic.jpg') ?>" width="80" height="80" class="rounded-circle" style="object-fit: cover;" alt="Photo actuelle">
                     </div>
                     <div class="col">
                         <label class="form-label" for="photo">Photo de profil</label>
@@ -50,12 +50,14 @@
                     <div class="col-12">
                         <label class="form-label" for="introduction">Introduction</label>
                         <textarea class="form-control" rows="6" id="introduction" name="introduction"><?= htmlspecialchars(trim($profile->introduction ?? '')) ?></textarea>
+                        <div class="form-text">Le HTML basique (ex: &lt;br&gt; pour un saut de ligne) est affiché tel quel sur le site.</div>
                     </div>
                 </div>
                 <div class="row mb-3">
                     <div class="col-12">
                         <label class="form-label" for="p_description">Profile description</label>
                         <textarea class="form-control" rows="4" id="p_description" name="p_description"><?= htmlspecialchars(trim($profile->p_description ?? '')) ?></textarea>
+                        <div class="form-text">Le HTML basique (ex: &lt;br&gt; pour un saut de ligne) est affiché tel quel sur le site.</div>
                     </div>
                 </div>
                 <div class="row mb-3">

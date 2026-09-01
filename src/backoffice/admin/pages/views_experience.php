@@ -32,7 +32,7 @@ $all_skills = get_skills_by_group();
                         <td><?= htmlspecialchars($experience->company_name) ?></td>
                         <td><?= htmlspecialchars($experience->job_title) ?></td>
                         <td><?= htmlspecialchars($experience->start_date) ?></td>
-                        <td><?= htmlspecialchars($experience->end_date ?? 'Présent') ?></td>
+                        <td><?= htmlspecialchars($experience->end_date ?? 'Présent') ?><?= !empty($experience->pinned_top) ? ' ★' : '' ?></td>
                         <td>
                             <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#editExperience<?= $experience->id_job ?>">Edit</button>
                             <button type="button" class="btn btn-outline-danger delete_experience" data-id="<?= $experience->id_job ?>">Delete</button>
@@ -59,22 +59,50 @@ foreach ($experiences as $experience) {
 
 <script>
 document.addEventListener('click', function (e) {
-    if (e.target.classList.contains('add-achievement')) {
-        var list = e.target.previousElementSibling;
+    if (e.target.classList.contains('add-achievement-task')) {
+        var group = e.target.closest('.achievement-group');
+        var groupIndex = group.dataset.groupIndex;
+        var list = group.querySelector('.achievement-tasks');
         var row = document.createElement('div');
         row.className = 'input-group mb-2';
-        row.innerHTML = '<input class="form-control" name="achievement[]" type="text" placeholder="Ex: Mise en place de la CI/CD"><button class="btn btn-outline-danger remove-achievement" type="button">&times;</button>';
+        row.innerHTML = '<input class="form-control" name="achievements[' + groupIndex + '][tasks][]" type="text" placeholder="Ex: Mise en place de la CI/CD">'
+            + '<button class="btn btn-outline-danger remove-achievement-task" type="button">&times;</button>';
         list.appendChild(row);
     }
-    if (e.target.classList.contains('remove-achievement')) {
+    if (e.target.classList.contains('remove-achievement-task')) {
         e.target.closest('.input-group').remove();
+    }
+    if (e.target.classList.contains('add-achievement-group')) {
+        var container = e.target.previousElementSibling;
+        var newIndex = container.dataset.nextIndex;
+        container.dataset.nextIndex = parseInt(newIndex, 10) + 1;
+        var group = document.createElement('div');
+        group.className = 'achievement-group card card-body bg-light mb-2';
+        group.dataset.groupIndex = newIndex;
+        group.innerHTML = '<div class="input-group mb-2">'
+            + '<span class="input-group-text">Catégorie</span>'
+            + '<input class="form-control" name="achievements[' + newIndex + '][category]" type="text" placeholder="Optionnel — ex: Delivery">'
+            + '<button class="btn btn-outline-danger remove-achievement-group" type="button">&times;</button>'
+            + '</div>'
+            + '<div class="achievement-tasks ms-4">'
+            + '<div class="input-group mb-2"><input class="form-control" name="achievements[' + newIndex + '][tasks][]" type="text" placeholder="Ex: Mise en place de la CI/CD"><button class="btn btn-outline-danger remove-achievement-task" type="button">&times;</button></div>'
+            + '</div>'
+            + '<button type="button" class="btn btn-sm btn-outline-secondary add-achievement-task ms-4">+ Tâche</button>';
+        container.appendChild(group);
+    }
+    if (e.target.classList.contains('remove-achievement-group')) {
+        e.target.closest('.achievement-group').remove();
     }
 });
 document.addEventListener('change', function (e) {
     if (e.target.classList.contains('still-working-checkbox')) {
-        var endDateInput = e.target.closest('.modal-body').querySelector('.end-date-input');
+        var modalBody = e.target.closest('.modal-body');
+        var endDateInput = modalBody.querySelector('.end-date-input');
         endDateInput.disabled = e.target.checked;
         if (e.target.checked) endDateInput.value = '';
+        var pinWrap = modalBody.querySelector('.pin-top-wrap');
+        pinWrap.classList.toggle('d-none', !e.target.checked);
+        if (!e.target.checked) pinWrap.querySelector('input[type="checkbox"]').checked = false;
     }
 });
 document.querySelectorAll('.delete_experience').forEach(function (btn) {

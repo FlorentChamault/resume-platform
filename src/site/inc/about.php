@@ -32,7 +32,11 @@
 
    				<h3>Profile</h3>
    				<?php if (!empty(trim($profile->p_description ?? ''))): ?>
-   				<p><?= htmlspecialchars(trim($profile->p_description)) ?></p>
+   				<!-- p_description est rédigé depuis le bo (auteur de confiance),
+   				     pas d'échappement -> peut contenir du HTML basique. Les
+   				     retours à la ligne tapés dans le textarea (Entrée simple,
+   				     pas de <br> manuel) sont convertis via nl2br(). -->
+   				<p><?= nl2br(trim($profile->p_description)) ?></p>
    				<?php endif; ?>
 
    				<ul class="info-list">
@@ -46,7 +50,7 @@
    						<span><?= htmlspecialchars($profile->born_date) ?></span>
    					</li>
    					<?php endif; ?>
-   					<li>
+   					<li class="info-job">
    						<strong>Job:</strong>
    						<span><?= htmlspecialchars(implode(', ', array_filter([$profile->title ?? null, $profile->title2 ?? null, $profile->title3 ?? null]))) ?></span>
    					</li>

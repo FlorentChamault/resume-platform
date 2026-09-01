@@ -35,5 +35,18 @@
    <script src="js/plugins.js"></script>
    <script src="js/main.js"></script>
 
+   <!-- Rendu Markdown -> HTML du contenu des modals projet (voir
+        inc/portfolio.php : .markdown-source contient le Markdown brut,
+        injecté ici dans son .markdown-rendered associé). -->
+   <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+   <script>
+   document.querySelectorAll('.markdown-source').forEach(function (el) {
+       var target = document.getElementById(el.dataset.target);
+       if (target && window.marked) {
+           target.innerHTML = marked.parse(el.textContent);
+       }
+   });
+   </script>
+
 </body>
 </html>

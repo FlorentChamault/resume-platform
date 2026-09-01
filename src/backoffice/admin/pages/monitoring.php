@@ -20,12 +20,12 @@ $login_attempts = get_recent_login_attempts(100);
 <ul class="nav nav-tabs mb-4" id="monitoringTabs" role="tablist">
     <li class="nav-item" role="presentation">
         <button class="nav-link active" id="cv-tab" data-bs-toggle="tab" data-bs-target="#cv-pane" type="button" role="tab" aria-controls="cv-pane" aria-selected="true">
-            cv.example.com
+            <?= htmlspecialchars(preg_replace('#^https?://#', '', CV_BASE_URL)) ?>
         </button>
     </li>
     <li class="nav-item" role="presentation">
         <button class="nav-link" id="bo-tab" data-bs-toggle="tab" data-bs-target="#bo-pane" type="button" role="tab" aria-controls="bo-pane" aria-selected="false">
-            bo.example.com <?php if ($login_stats['failed'] > 0): ?><span class="badge bg-danger ms-1"><?= $login_stats['failed'] ?></span><?php endif; ?>
+            <?= htmlspecialchars($_SERVER['HTTP_HOST'] ?? 'bo') ?> <?php if ($login_stats['failed'] > 0): ?><span class="badge bg-danger ms-1"><?= $login_stats['failed'] ?></span><?php endif; ?>
         </button>
     </li>
 </ul>

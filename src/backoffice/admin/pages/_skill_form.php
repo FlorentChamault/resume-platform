@@ -28,6 +28,10 @@ $checked_profile_ids = $is_edit ? get_item_profile_ids('skill', $item->id_skill)
             <input class="form-control" id="skill_name_<?= $modal_id ?>" name="skill_name" type="text" value="<?= htmlspecialchars($item->skill_name ?? '') ?>" required>
           </div>
           <div class="mb-3">
+            <label class="form-label" for="subcategory_<?= $modal_id ?>">Sous-catégorie (optionnel)</label>
+            <input class="form-control" id="subcategory_<?= $modal_id ?>" name="subcategory" type="text" list="subcategory-options" value="<?= htmlspecialchars($item->subcategory ?? '') ?>" placeholder="Ex: Cloud">
+          </div>
+          <div class="mb-3">
             <label class="form-label" for="skill_level_<?= $modal_id ?>">Niveau : <span class="skill-level-value"><?= htmlspecialchars($item->skill_level ?? '50') ?></span>%</label>
             <input class="form-range skill-level-range" id="skill_level_<?= $modal_id ?>" name="skill_level" type="range" min="0" max="100" step="5" value="<?= htmlspecialchars($item->skill_level ?? '50') ?>">
           </div>

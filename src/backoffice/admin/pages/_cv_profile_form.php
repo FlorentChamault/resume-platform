@@ -18,7 +18,7 @@ $is_edit = $item !== null;
             <label class="form-label" for="name_<?= $modal_id ?>">Nom</label>
             <input class="form-control" id="name_<?= $modal_id ?>" name="name" type="text" placeholder="DevOps" value="<?= htmlspecialchars($item->name ?? '') ?>" required>
             <?php if ($is_edit): ?>
-            <div class="form-text">URL : cv.example.com/?profile=<?= htmlspecialchars($item->slug) ?></div>
+            <div class="form-text">URL : <?= htmlspecialchars(preg_replace('#^https?://#', '', CV_BASE_URL)) ?>/?profile=<?= htmlspecialchars($item->slug) ?></div>
             <?php endif; ?>
           </div>
           <div class="mb-3">
@@ -27,7 +27,7 @@ $is_edit = $item !== null;
           </div>
           <div class="form-check">
             <input class="form-check-input" type="checkbox" id="enabled_<?= $modal_id ?>" name="enabled" <?= ($item->enabled ?? 1) ? 'checked' : '' ?>>
-            <label class="form-check-label" for="enabled_<?= $modal_id ?>">Activé (visible publiquement sur cv.example.com)</label>
+            <label class="form-check-label" for="enabled_<?= $modal_id ?>">Activé (visible publiquement sur <?= htmlspecialchars(preg_replace('#^https?://#', '', CV_BASE_URL)) ?>)</label>
           </div>
         </div>
         <div class="modal-footer">

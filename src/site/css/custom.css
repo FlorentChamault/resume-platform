@@ -3,6 +3,18 @@
    (liste à puces des expériences, désormais dynamique). Hérite de la
    typo/couleur ambiante de .timeline-content au lieu de la redéfinir. */
 
+/* Couleurs personnalisables depuis le bo (Apparence > Couleurs) : valeurs
+   par défaut = couleurs d'origine du thème. main.css et custom.css ont été
+   passés en var(--x, valeur-d-origine) partout où #FF0077/#313131/#151515
+   étaient codés en dur -> le fallback préserve exactement le rendu actuel
+   tant que rien n'est personnalisé. header.php surcharge ces variables
+   avec les valeurs enregistrées en base (voir get_site_colors()). */
+:root {
+	--accent-color: #FF0077;
+	--dark-color: #313131;
+	--bg-color: #151515;
+}
+
 /* Photo + intro (#about) : le thème d'origine positionne l'image en
    float:left avec un padding-left fixe sur le texte pour compenser —
    fragile (dépend exactement de la largeur de l'image, cassait déjà un
@@ -52,14 +64,20 @@
 @media only screen and (max-width: 600px) {
 	.about-content .info-list { grid-template-columns: 1fr; }
 }
+.about-content .info-list li.info-job {
+	grid-column: 1 / -1;
+	text-align: center;
+}
 
 /* Skills (#skill) : d'abord des barres de % (peu crédible en
    auto-évaluation), puis des tags/boîtes (jugés trop chargés) -> reparti
-   sur une liste typographique sobre, même traitement que le bloc "Profile"
-   de #about (.about-content .info-list : label gras majuscule + valeur
-   grise en dessous) pour rester cohérent avec le reste de la page. Les
-   compétences restent triées par niveau décroissant côté requête, sans
-   afficher de chiffre. */
+   sur une liste typographique sobre. #skill n'a pas de fond propre (voir
+   main.css, background commenté) -> hérite du fond sombre du body
+   (var(--bg-color, #151515), cf. .section-intro h1/p déjà en blanc pour ce même section) ;
+   contrairement à #about qui est sur fond blanc, donc PAS le même
+   traitement gris foncé que .about-content .info-list malgré la
+   ressemblance de mise en page. Les compétences restent triées par niveau
+   décroissant côté requête, sans afficher de chiffre. */
 .skill-groups {
 	margin-top: 2rem;
 }
@@ -68,7 +86,7 @@
 }
 .skill-group h5 {
 	font-family: "poppins-bold", sans-serif;
-	color: #313131;
+	color: #FFFFFF;
 	text-transform: uppercase;
 	letter-spacing: .2rem;
 	font-size: 1.5rem;
@@ -76,10 +94,31 @@
 }
 .skill-list {
 	font-family: "poppins-regular", sans-serif;
-	color: #888888;
+	color: rgba(255, 255, 255, 0.7);
 	font-size: 1.5rem;
 	line-height: 1.7;
-	margin: 0;
+	margin: 0 0 .8rem;
+}
+.skill-list:last-child {
+	margin-bottom: 0;
+}
+/* Sous-catégorie (skills.subcategory) : légère indentation + liseré
+   magenta pour bien la rattacher visuellement à sa catégorie parente sans
+   se confondre avec elle (h5) ni avec une liste de skills à plat, et un
+   espacement plus marqué entre sous-groupes successifs qu'entre catégorie
+   et sa première liste. */
+.skill-subgroup {
+	padding-left: 1rem;
+	border-left: 2px solid rgba(255, 255, 255, 0.2);
+	margin-top: 1.4rem;
+}
+.skill-subcategory {
+	font-family: "poppins-bold", sans-serif;
+	color: var(--accent-color, #FF0077);
+	font-size: 1.3rem;
+	text-transform: uppercase;
+	letter-spacing: .1rem;
+	margin: 0 0 .4rem;
 }
 
 /* Changelog (#resume) : Experience + Education (côté "pro", droite) et
@@ -87,7 +126,7 @@
    en une seule chronologie (build_career_timeline()) sur une ligne
    centrale unique — mécanique reprise de fourel.eu/css/timeline.css
    (ligne + icône ronde centrées, boîtes à 45% flottées gauche/droite avec
-   flèche de connexion), adaptée à la palette du site (#313131 / #FF0077)
+   flèche de connexion), adaptée à la palette du site (var(--dark-color, #313131) / var(--accent-color, #FF0077))
    à la place du bleu d'origine. Classes propres (changelog-*), aucun
    conflit avec les anciennes .timeline-wrap/.timeline-header du thème
    (main.css, #resume) qui ne sont plus utilisées par ce markup. */
@@ -100,7 +139,7 @@
 	content: "";
 	width: 3px;
 	height: 100%;
-	background: #313131;
+	background: var(--dark-color, #313131);
 	left: 50%;
 	top: 0;
 	position: absolute;
@@ -116,7 +155,7 @@
 	clear: both;
 }
 .changelog-ico {
-	background: #313131;
+	background: var(--dark-color, #313131);
 	color: #FFFFFF;
 	width: 4.6rem;
 	height: 4.6rem;
@@ -137,6 +176,16 @@
 	border-radius: 5px;
 	position: relative;
 }
+/* Education : plus rien sous le ruban depuis que l'école a rejoint le
+   titre dans le ruban -> sans ça il reste une bande blanche vide en bas
+   de la boîte (le padding-bottom de .changelog-box, jamais compensé faute
+   de .changelog-details pour Education). */
+.changelog-box--ribbon-only {
+	padding-bottom: 0;
+}
+.changelog-box--ribbon-only .changelog-ribbon {
+	border-radius: 5px;
+}
 .changelog-box.side-right {
 	float: right;
 }
@@ -151,14 +200,14 @@
 }
 .changelog-box.side-left::before {
 	right: -7px;
-	border-left: 7px solid #313131;
+	border-left: 7px solid var(--dark-color, #313131);
 }
 .changelog-box.side-right::before {
 	left: -7px;
-	border-right: 7px solid #313131;
+	border-right: 7px solid var(--dark-color, #313131);
 }
 .changelog-ribbon {
-	background: #313131;
+	background: var(--dark-color, #313131);
 	color: #FFFFFF;
 	margin: -2rem -2rem 0;
 	padding: 1.4rem 2rem;
@@ -169,32 +218,26 @@
 	font-size: 1.7rem;
 	margin: .2rem 0;
 }
+/* Expérience : plus de petite étiquette "Expérience" séparée -> c'est le
+   titre du poste lui-même qui porte l'accent rose, avec l'entreprise
+   juste en dessous (plus petit, blanc) à l'intérieur du même ruban. */
+.changelog-ribbon .changelog-job-title {
+	color: var(--accent-color, #FF0077);
+}
+.changelog-company {
+	font-family: "poppins-regular", sans-serif;
+	color: #FFFFFF;
+	font-size: 1.3rem;
+	margin: 0 0 .4rem;
+}
 .changelog-dates {
 	font-family: "poppins-regular", sans-serif;
 	color: #cccccc;
 	font-size: 1.3rem;
 	margin: 0;
 }
-/* Étiquette Expérience/Formation : les deux vivent du même côté (droite),
-   il faut les distinguer d'un coup d'œil -> icône différente
-   (briefcase/graduation-cap, déjà le cas) + cette étiquette texte. */
-.changelog-tag {
-	display: inline-block;
-	font-family: "poppins-bold", sans-serif;
-	text-transform: uppercase;
-	letter-spacing: .15rem;
-	font-size: 1.1rem;
-	color: #FF0077;
-}
-.changelog-tag--edu {
-	color: #aaaaaa;
-}
 .changelog-details {
 	padding-top: 1.5rem;
-}
-.changelog-details h5 {
-	font-size: 1.5rem;
-	margin-bottom: .8rem;
 }
 .changelog-details p {
 	color: #666;
@@ -233,17 +276,46 @@
 	color: #888888;
 }
 .timeline-skills strong {
-	color: #313131;
+	color: var(--dark-color, #313131);
 }
 
-.timeline-content ul.timeline-bullets {
+/* .timeline-bullets vit désormais dans .changelog-details (plus dans
+   .timeline-content, disparu avec la refonte Changelog) -> règle
+   recadrée en conséquence, sinon plus aucun style ne s'applique. */
+.timeline-bullets {
 	margin: 10px 0 0;
 	padding-left: 18px;
 	list-style: disc;
-	font-size: inherit;
+	color: #666;
+	font-size: 1.5rem;
 	line-height: inherit;
 }
-.timeline-content ul.timeline-bullets li {
+.timeline-bullets li {
+	margin-bottom: 4px;
+}
+/* Catégorie d'achievements (admin > Experience) : <li class="achv-group">
+   contenant son propre <h5> + <ul> imbriqué -> pas de puce sur la
+   catégorie elle-même (le <h5> suffit), tâches en liste à puces classique
+   en dessous. */
+.timeline-bullets li.achv-group {
+	list-style: none;
+	margin: 12px 0 4px -18px;
+}
+.timeline-bullets li.achv-group:first-child {
+	margin-top: 0;
+}
+.timeline-bullets li.achv-group h5 {
+	font-family: "poppins-bold", sans-serif;
+	color: var(--dark-color, #313131);
+	font-size: 1.4rem;
+	margin-bottom: 4px;
+}
+.timeline-bullets li.achv-group ul {
+	margin: 0;
+	padding-left: 18px;
+	list-style: disc;
+}
+.timeline-bullets li.achv-group ul li {
 	margin-bottom: 4px;
 }
 
@@ -269,7 +341,128 @@
 	font-size: 17px;
 	line-height: 1.8em;
 	color: #666;
-	white-space: pre-line;
+}
+
+/* Modal détail projet (#portfolio), ouvert via Magnific Popup (déjà chargé
+   par le thème -> voir main.js, .item-wrap a). showCloseBtn:false côté JS,
+   donc fermeture via notre propre bouton .popup-modal-dismiss (le handler
+   de clic existe déjà lui aussi dans main.js). */
+.project-modal {
+	position: relative;
+	max-width: 720px;
+	margin: 40px auto;
+	padding: 3.6rem;
+	background: #FFFFFF;
+	border-radius: 6px;
+	text-align: left;
+}
+.project-modal-close {
+	position: absolute;
+	top: 1.6rem;
+	right: 2rem;
+	font-size: 2.4rem;
+	line-height: 1;
+	color: #999;
+}
+.project-modal-close:hover {
+	color: var(--accent-color, #FF0077);
+}
+.project-modal-category {
+	display: inline-block;
+	font-family: "poppins-bold", sans-serif;
+	text-transform: uppercase;
+	letter-spacing: .15rem;
+	font-size: 1.1rem;
+	color: var(--accent-color, #FF0077);
+	margin-bottom: .6rem;
+}
+.project-modal h2 {
+	margin-bottom: .4rem;
+}
+.project-modal-meta {
+	color: #999;
+	font-size: 1.4rem;
+	margin-bottom: 2rem;
+}
+.project-modal-meta a {
+	color: var(--accent-color, #FF0077);
+}
+.project-modal-cover {
+	width: 100%;
+	border-radius: 4px;
+	margin-bottom: 2rem;
+}
+@media only screen and (max-width: 600px) {
+	.project-modal {
+		margin: 15px auto;
+		padding: 2.4rem 1.8rem;
+	}
+}
+
+/* Rendu Markdown (project.content, article.content) -> même typo/rythme
+   que #article .article-body, avec les éléments propres au Markdown
+   (titres, code, citations) habillés dans le même esprit sobre. */
+.markdown-rendered {
+	font-size: 1.6rem;
+	line-height: 1.8em;
+	color: #666;
+}
+.markdown-rendered h1, .markdown-rendered h2, .markdown-rendered h3,
+.markdown-rendered h4, .markdown-rendered h5, .markdown-rendered h6 {
+	color: var(--dark-color, #313131);
+	margin: 2.4rem 0 1rem;
+}
+.markdown-rendered p { margin: 0 0 1.6rem; }
+.markdown-rendered ul, .markdown-rendered ol { margin: 0 0 1.6rem; padding-left: 2rem; }
+.markdown-rendered li { margin-bottom: .4rem; }
+.markdown-rendered a { color: var(--accent-color, #FF0077); }
+.markdown-rendered code {
+	background: #f2f2f2;
+	padding: .2em .4em;
+	border-radius: 3px;
+	font-size: .9em;
+}
+.markdown-rendered pre {
+	background: #1e1e1e;
+	color: #eee;
+	padding: 1.6rem;
+	border-radius: 4px;
+	overflow-x: auto;
+	margin: 0 0 1.6rem;
+}
+.markdown-rendered pre code {
+	background: none;
+	padding: 0;
+	color: inherit;
+}
+.markdown-rendered blockquote {
+	border-left: 3px solid var(--accent-color, #FF0077);
+	margin: 0 0 1.6rem;
+	padding-left: 1.6rem;
+	color: #888;
+}
+.markdown-rendered img { max-width: 100%; border-radius: 4px; }
+
+/* Logo texte "FC" (header .top-bar) : le thème d'origine attend un logo
+   image via .logo (float + dimensions fixes) ; remplacé ici par du texte
+   sans la classe correspondante, donc sans aucun positionnement -> un
+   <h1> nu hérite des marges/tailles génériques du thème et n'est pas
+   aligné avec le rond du menu-toggle (40px de haut, margin-top:13px dans
+   les 66px du bandeau). Même boîte que le menu-toggle pour un centrage
+   vertical identique. */
+.top-bar .brand {
+	float: left;
+	height: 40px;
+	line-height: 40px;
+	margin: 13px 0 0 12px;
+}
+.top-bar .brand h1 {
+	margin: 0;
+	line-height: inherit;
+}
+.top-bar .brand h1 a {
+	color: #FFFFFF;
+	font-weight: bold;
 }
 
 /* Sélecteur de profil CV (?profile=...) — pas de composant équivalent

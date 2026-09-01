@@ -1,93 +1,109 @@
 # resume-platform
 
+Plateforme CV/portfolio personnelle : deux applications PHP (un back-office d'administration + un site public) servies par la même stack Docker, entièrement pilotables depuis le bo — aucun contenu n'est codé en dur côté front.
 
+- **bo** — back-office d'administration (auth, CRUD sur tout le contenu du CV, monitoring des visites).
+- **cv** — site public (CV/portfolio, template [Kards](https://www.styleshout.com/free-templates/kards/)), entièrement alimenté par la base de données via le bo.
 
-## Getting started
+Les noms de domaine utilisés dans ce dépôt (`bo.example.com`, `cv.example.com` — noms de dossiers, `server_name` nginx, valeurs par défaut de `CV_BASE_URL`/`BO_BASE_URL`) sont ceux du déploiement d'origine. Pour un déploiement personnel : adapter `server_name` dans `nginx/conf.d/*.conf`, et définir `CV_BASE_URL`/`BO_BASE_URL` dans `.env` avec vos propres domaines (les dossiers `src/backoffice`/`src/cv.example.com` peuvent rester tels quels, ce sont juste des chemins internes).
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Stack
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- **nginx** 1.27-alpine — sert les deux vhosts (`nginx/conf.d/*.conf`).
+- **PHP** 8.2-fpm (image custom, voir `php/Dockerfile`) — extensions : `pdo_mysql`, `mysqli`, `gd`, `zip`, `intl`, `bcmath`, `calendar`, `exif`, `soap`, `mbstring`, `curl`, `opcache`.
+- **MariaDB** 10.11.
 
-## Add your files
+## Démarrage local
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+```bash
+cp .env.example .env
+docker compose up -d --build
+```
+
+- Le site est accessible sur `http://127.0.0.1:8085` (nginx route par `server_name` — passer par un reverse proxy local ou éditer son `/etc/hosts` pour tester les deux vhosts, sinon nginx sert le premier `server{}` par défaut).
+- Au premier démarrage, MariaDB exécute tous les fichiers de `db/init/*.sql` dans l'ordre (schéma + données de base — vide pour le contenu du CV, à remplir depuis le bo). **Ces scripts ne sont rejoués que sur un volume `db_data` vide** — voir plus bas pour appliquer une migration sur une base déjà initialisée.
+- `docker compose logs -f php` / `nginx` / `db` pour déboguer.
+- Une fois le bo lancé, la toute première étape est de créer un compte admin directement en base (pas d'inscription publique) :
+  ```bash
+  docker compose exec db mariadb -u<user> -p<password> <database> -e \
+    "INSERT INTO admin (name, email, password, token, role) VALUES ('admin', 'you@example.com', '\$2y\$10\$...', '', 'admin');"
+  ```
+  (le mot de passe doit être un hash bcrypt — `password_hash('votre_mdp', PASSWORD_BCRYPT)` en PHP — la connexion migre automatiquement les anciens hash SHA1 le cas échéant, mais un nouveau compte doit être créé directement en bcrypt.)
+- Variables `CV_BASE_URL`/`BO_BASE_URL` (voir `.env.example`) : utilisées pour les aperçus/preview live dans le bo et la validation d'origine du `postMessage` de la preview live des couleurs. À adapter si vos domaines diffèrent.
+- Le formulaire de contact du front (`inc/sendEmail.php`) envoie à l'adresse renseignée dans **Profile > Email** (bo) — laisser ce champ vide désactive le formulaire.
+
+### Dépendances Composer (cv.example.com)
+
+`dompdf/dompdf` (export PDF du CV) est listé dans `src/site/composer.json` mais **le dossier `vendor/` n'est pas versionné** (gitignore) et n'est pas installé automatiquement par l'image PHP. Après un `docker compose up` sur un environnement neuf :
+
+```bash
+docker compose exec php sh -c "cd /var/www/site && composer install"
+```
+
+(nécessite Composer dans le conteneur PHP — sinon l'installer ponctuellement, ou lancer `composer install` en local et copier `vendor/` dedans).
+
+## Arborescence
 
 ```
-cd existing_repo
-git remote add origin https://github.com/your-account/resume-platform.git
-git branch -M main
-git push -uf origin main
+db/init/              Migrations SQL numérotées (voir "Base de données" ci-dessous)
+nginx/conf.d/          Un fichier de conf par vhost
+php/                    Dockerfile + php.ini custom
+src/backoffice/admin/
+  pages/                Une vue par écran (views_*.php) + partiels de formulaire (_*.php)
+  functions/            Logique de sauvegarde associée à chaque page (views_*.func.php) + helpers communs (main.func.php, auth.func.php)
+  ajax/                 Endpoints appelés en fetch() depuis les pages (delete_*.php, block_ip.php...)
+  body/dashboard.views.php   Layout + sidebar de navigation du bo
+src/site/
+  index.php, article.php     Pages publiques (orchestrateurs fins, includent inc/*.php)
+  inc/                       Sections de la page (about.php, resume.php, skills.php...)
+  functions.php               Toute la couche de lecture DB côté front (get_*())
+  css/custom.css               Ajouts/overrides par-dessus le thème Kards (main.css/base.css/vendor.css ne sont quasi jamais touchés à la main, voir plus bas)
 ```
 
-## Integrate with your tools
+Le routing du bo est basé sur le système de fichiers : `index.php?page=views_experience` inclut `pages/views_experience.php`, et — s'il existe — `functions/views_experience.func.php` *avant* (traite le POST du formulaire). Ajouter un écran = créer ces deux fichiers avec le même radical, pas de registre central à éditer.
 
-* [Set up project integrations](https://github.com/your-account/resume-platform/-/settings/integrations)
+## Base de données
 
-## Collaborate with your team
+Schéma géré par migrations SQL numérotées dans `db/init/`, exécutées une seule fois par MariaDB au tout premier démarrage du conteneur (volume `db_data` vide). Sur un environnement déjà initialisé (dev de longue date ou prod), une nouvelle migration doit être rejouée manuellement :
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+```bash
+docker compose exec -T db mariadb -u<user> -p<password> <database> < db/init/NN-nom.sql
+```
 
-## Test and Deploy
+Tables principales :
 
-Use the built-in continuous integration in GitLab.
+| Table | Rôle |
+|---|---|
+| `admin` | Comptes bo (bcrypt, migration transparente depuis l'ancien hash SHA1) |
+| `login_attempts` | Historique des tentatives de connexion au bo (succès/échec, IP) |
+| `profile` | Bloc "profil" unique (nom, titres, intro, photo, contacts) |
+| `experience` | Expériences pro — `description` stocke des achievements en HTML, avec catégories optionnelles (`<li class="achv-group">`, voir `parse_achievement_groups()`/`build_achievement_description()`) ; `pinned_top` pour choisir laquelle afficher en premier si plusieurs postes sont "Présent" en même temps |
+| `experience_skills` | Association N-N expérience ↔ skill (stack utilisée à ce poste) |
+| `education` | Formations |
+| `skill_group` / `skills` | Catégories de compétences (CRUD complet dans le bo) et compétences (niveau 0-100, `subcategory` texte libre optionnel) |
+| `competencies` | Section "Passions" du front (icône + titre + description) |
+| `projects` | Portfolio — `content` est du **Markdown**, rendu côté client (modal + `article.php`) via `marked.js` |
+| `cv_profiles` / `profile_items` | Profils de CV filtrés (ex. `?profile=devops`) — association polymorphe (`item_type` + `item_id`) vers experience/education/skill/project |
+| `life_events` | Voyages/loisirs/certifications — icône FA libre, intégrés chronologiquement avec Experience/Education dans la section "Changelog" du front |
+| `visits` / `visit_clicks` | Analytics du front (IP, pays via ip-api.com, clics) |
+| `blocked_ips` / `game_scores` | Blocage d'IP + page piège avec mini-jeu (voir `blocked.php`/`game.php`) |
+| `site_settings` | Clé/valeur — couleurs personnalisables du front (bo > Couleurs) |
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+Toutes les tables historiques (import 2016) ont été migrées en `utf8mb4` (voir `08-utf8mb4.sql`) — les connexions PDO utilisent `SET NAMES utf8mb4`.
 
-***
+## Frontend (cv.example.com) — conventions
 
-# Editing this README
+- Thème Kards : `css/base.css`, `css/main.css`, `css/vendor.css` sont le thème d'origine. **Ne pas les modifier directement** sauf raison impérative documentée en commentaire (ex. le passage des couleurs en `var(--accent-color, ...)` dans `main.css`, nécessaire pour la personnalisation des couleurs — fallback identique au rendu d'origine).
+- `css/custom.css` contient tous les ajouts/écrasements, chargé en dernier. Définit aussi les variables CSS de couleur (`--accent-color`, `--dark-color`, `--bg-color`) surchargées par `inc/header.php` depuis `site_settings`.
+- Contenu admin-authored (introduction, description, achievements, projects.content...) n'est **pas échappé** en sortie — c'est un choix délibéré (auteur de confiance unique), pas un oubli.
+- Section "Changelog" (`inc/resume.php`) fusionne Experience + Education + Life events en une seule chronologie (`build_career_timeline()`), avec une règle explicite pour qu'un événement ponctuel tombant dans la période d'une expérience/formation soit positionné juste devant elle plutôt que traité comme plus ancien.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+## Déploiement
 
-## Suggestions for a good README
+`nginx/conf.d/*.conf` et `nginx/nginx.conf` sont montés `:ro` dans le conteneur nginx : toute modification de conf nginx nécessite une recréation du conteneur (`docker compose up -d`), pas un simple `docker cp` de fichier dans un conteneur déjà démarré.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Sur le déploiement d'origine, le checkout Git de référence et le bind-mount des conteneurs pointent vers le même répertoire hôte (pas de synchronisation manuelle des fichiers `src/` — un `git pull` à jour suffit). Adaptez selon votre propre méthode de déploiement (CI/CD, rsync, autre orchestrateur...).
 
-## Name
-Choose a self-explaining name for your project.
+## Licence
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Projet personnel, fourni tel quel. Pensez à changer tous les identifiants (base de données, comptes admin) avant tout déploiement public.
