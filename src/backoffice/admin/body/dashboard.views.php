@@ -53,6 +53,26 @@
                     <i class="fas fa-fw fa-chart-line"></i>
                     <span>Monitoring</span></a>
             </li>
+            <?php $unread_message_count = get_unread_message_count(); ?>
+            <li class="nav-item">
+                <a class="nav-link" href="index.php?page=views_messages">
+                    <i class="fas fa-fw fa-envelope"></i>
+                    <span>Messages</span>
+                    <?php if ($unread_message_count > 0): ?>
+                    <span class="badge bg-danger ms-1"><?= $unread_message_count ?></span>
+                    <?php endif; ?>
+                </a>
+            </li>
+            <?php $jobs_to_apply_count = get_jobs_to_apply_count(); ?>
+            <li class="nav-item">
+                <a class="nav-link" href="index.php?page=views_job_board">
+                    <i class="fas fa-fw fa-briefcase"></i>
+                    <span>Job Board</span>
+                    <?php if ($jobs_to_apply_count > 0): ?>
+                    <span class="badge bg-danger ms-1"><?= $jobs_to_apply_count ?></span>
+                    <?php endif; ?>
+                </a>
+            </li>
 
             <!-- Divider -->
             <hr class="sidebar-divider">
@@ -113,6 +133,18 @@
                     <span>Couleurs</span>
                 </a>
             </li>
+            <li class="nav-item">
+                <a class="nav-link" href="index.php?page=views_seo">
+                    <i class="fas fa-fw fa-search"></i>
+                    <span>SEO</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="index.php?page=views_templates">
+                    <i class="fas fa-fw fa-swatchbook"></i>
+                    <span>Templates</span>
+                </a>
+            </li>
 
             <hr class="sidebar-divider">
 
@@ -167,7 +199,7 @@
                                 <i class="fas fa-search fa-fw"></i>
                             </a>
                             <!-- Dropdown - Messages -->
-                            <div class="dropdown-menu dropdown-menu-right p-3 shadow animated--grow-in"
+                            <div class="dropdown-menu dropdown-menu-end p-3 shadow animated--grow-in"
                                 aria-labelledby="searchDropdown">
                                 <form class="form-inline mr-auto w-100 navbar-search">
                                     <div class="input-group">
@@ -187,26 +219,21 @@
                         <div class="topbar-divider d-none d-sm-block"></div>
 
                         <!-- Nav Item - User Information -->
+                        <?php $topbar_admin = get_current_admin(); ?>
                         <li class="nav-item dropdown no-arrow">
                             <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
                                 data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">Douglas McGee</span>
-                                <img class="img-profile rounded-circle" src="img/undraw_profile.svg">
+                                <span class="mr-2 d-none d-lg-inline text-gray-600 small"><?= htmlspecialchars($topbar_admin->name ?? '') ?></span>
+                                <i class="fas fa-user-circle fa-2x text-gray-400"></i>
                             </a>
                             <!-- Dropdown - User Information -->
-                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
+                            <div class="dropdown-menu dropdown-menu-end shadow animated--grow-in"
                                 aria-labelledby="userDropdown">
-                                <a class="dropdown-item" href="#">
-                                    <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
-                                    Profile
-                                </a>
-                                <a class="dropdown-item" href="#">
-                                    <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i>
-                                    Settings
-                                </a>
-                                <a class="dropdown-item" href="#">
-                                    <i class="fas fa-list fa-sm fa-fw mr-2 text-gray-400"></i>
-                                    Activity Log
+                                <span class="dropdown-item-text text-gray-500 small"><?= htmlspecialchars($topbar_admin->email ?? '') ?></span>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="index.php?page=views_account">
+                                    <i class="fas fa-user-cog fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Mon compte
                                 </a>
                                 <div class="dropdown-divider"></div>
                                 <a class="dropdown-item" href="?logout=1">

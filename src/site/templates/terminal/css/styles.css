@@ -1,0 +1,474 @@
+@charset "utf-8";
+/*------------------------------------------------------------------
+Template "Terminal" — thème sombre façon console/CLI, conçu pour ce
+projet (pas de template HTML source). Thème sombre comme Kards ->
+les 8 variables partagées (bo > Couleurs) collent naturellement à la
+palette terminal (fond quasi-noir, texte clair, accent vert/ambre) :
+contrairement à Freemo, tout est branché dessus sans risque de
+mismatch clair/sombre.
+--------------------------------------------------------------------*/
+
+:root {
+  --term-radius: 8px;
+  --term-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--bg-color, #0a0e14); }
+body {
+  font-family: var(--term-mono);
+  background: var(--bg-color, #0a0e14);
+  color: var(--light-color, #e6e6e6);
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0;
+}
+a { color: var(--accent-color, #4ade80); text-decoration: none; }
+a:hover { color: var(--accent-hover-color, #f59e0b); }
+::selection { background: var(--accent-color, #4ade80); color: #0a0e14; }
+
+.container { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+.section { padding: 70px 0; }
+.section-title-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 30px; }
+.section-title-row .term-prompt { font-size: 18px; }
+.section-title-row h2 {
+  font-size: 15px;
+  font-weight: 500;
+  margin: 0;
+  color: var(--muted-color, #6b7280);
+}
+.section-title-row h2 .cmd { color: var(--light-color, #e6e6e6); }
+.section-title-row h2 .arg { color: var(--accent-hover-color, #f59e0b); }
+
+/* ==========================================================
+   Terminal window chrome
+   ========================================================== */
+.term-window {
+  background: var(--dark-color, #131820);
+  border: 1px solid var(--border-color, #2a2f3a);
+  border-radius: var(--term-radius);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  margin-bottom: 30px;
+}
+.term-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-light-color, #11161d);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-color, #2a2f3a);
+}
+.term-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.term-dot.red { background: #ff5f56; }
+.term-dot.yellow { background: #ffbd2e; }
+.term-dot.green { background: #27c93f; }
+.term-titlebar-title {
+  margin-left: 8px;
+  font-size: 12px;
+  color: var(--muted-color, #6b7280);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.term-body { padding: 26px 30px; }
+
+.term-prompt { color: var(--accent-color, #4ade80); font-weight: 700; }
+.term-path { color: var(--accent-hover-color, #f59e0b); }
+.term-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 1.05em;
+  background: var(--accent-color, #4ade80);
+  vertical-align: text-bottom;
+  animation: term-blink 1s steps(1) infinite;
+  margin-left: 2px;
+}
+@keyframes term-blink { 50% { opacity: 0; } }
+
+.comment { color: var(--muted-color, #6b7280); }
+.str { color: #e0af68; }
+.punct { color: var(--muted-color, #6b7280); }
+
+/* ==========================================================
+   Header / nav (tab bar)
+   ========================================================== */
+#header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 999;
+  background: var(--bg-light-color, #11161d);
+  border-bottom: 1px solid var(--border-color, #2a2f3a);
+}
+.term-tabbar {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+}
+.term-brand {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--light-color, #e6e6e6);
+  white-space: nowrap;
+}
+.term-brand .term-prompt { margin-right: 2px; }
+.term-tabs {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.term-tabs a {
+  display: block;
+  padding: 8px 14px;
+  font-size: 13px;
+  color: var(--muted-color, #6b7280);
+  border-radius: 4px 4px 0 0;
+  transition: all 0.15s ease-in-out;
+}
+.term-tabs a:hover {
+  color: var(--light-color, #e6e6e6);
+  background: rgba(255, 255, 255, 0.04);
+}
+.term-nav-toggle {
+  display: none;
+  background: transparent;
+  border: 1px solid var(--border-color, #2a2f3a);
+  color: var(--light-color, #e6e6e6);
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-family: var(--term-mono);
+  cursor: pointer;
+}
+.cv-profile-select {
+  background: var(--dark-color, #131820);
+  color: var(--light-color, #e6e6e6);
+  border: 1px solid var(--border-color, #2a2f3a);
+  border-radius: 4px;
+  font-family: var(--term-mono);
+  font-size: 12px;
+  padding: 5px 8px;
+  margin-left: 12px;
+}
+
+@media (max-width: 767px) {
+  .term-nav-toggle { display: inline-block; }
+  .term-tabs {
+    display: none;
+    position: absolute;
+    top: 52px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    background: var(--bg-light-color, #11161d);
+    border-bottom: 1px solid var(--border-color, #2a2f3a);
+    padding: 10px 24px 16px;
+    gap: 2px;
+  }
+  .term-tabs.is-open { display: flex; }
+  .term-tabs a { padding: 10px 6px; border-radius: 4px; }
+}
+
+/* ==========================================================
+   Hero
+   ========================================================== */
+#hero1 { padding-top: 130px; padding-bottom: 60px; }
+.hero-window .term-body { padding: 30px 34px 34px; }
+.hero-line { margin: 0 0 6px; white-space: pre-wrap; word-break: break-word; }
+.hero-name { font-size: 26px; font-weight: 700; color: var(--light-color, #e6e6e6); margin: 14px 0 4px; }
+.hero-title { color: var(--muted-color, #6b7280); margin: 0 0 22px; font-size: 14px; }
+.hero-photo {
+  float: right;
+  width: 100px;
+  height: 100px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color, #2a2f3a);
+  object-fit: cover;
+  margin-left: 20px;
+}
+.hero-actions { margin-top: 20px; clear: both; }
+
+/* ==========================================================
+   Buttons
+   ========================================================== */
+.btn {
+  display: inline-block;
+  font-family: var(--term-mono);
+  border: 1px solid var(--accent-color, #4ade80);
+  color: var(--accent-color, #4ade80) !important;
+  background: transparent;
+  padding: 10px 18px;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+  margin: 0 8px 8px 0;
+}
+.btn:hover {
+  background: var(--accent-color, #4ade80);
+  color: var(--bg-color, #0a0e14) !important;
+}
+.btn-solid {
+  background: var(--accent-color, #4ade80);
+  color: var(--bg-color, #0a0e14) !important;
+}
+.btn-solid:hover {
+  background: var(--accent-hover-color, #f59e0b);
+  border-color: var(--accent-hover-color, #f59e0b);
+  color: var(--bg-color, #0a0e14) !important;
+}
+
+/* ==========================================================
+   About
+   ========================================================== */
+.about-flags { list-style: none; padding: 0; margin: 18px 0 0; }
+.about-flags li { margin-bottom: 8px; font-size: 13px; }
+.about-flags .flag { color: var(--accent-hover-color, #f59e0b); }
+.about-photo-wrap { text-align: center; margin-bottom: 20px; }
+.about-photo-wrap img {
+  width: 140px;
+  height: 140px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color, #2a2f3a);
+  object-fit: cover;
+}
+.about-flags .social-flags a { margin-right: 12px; }
+
+/* ==========================================================
+   Changelog — cartes "git log", empilées simplement (pas de
+   ligne verticale, retour utilisateur explicite sur Freemo).
+   ========================================================== */
+#changelog-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 24px;
+}
+.changelog-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.changelog-filter {
+  font-family: var(--term-mono);
+  background: transparent;
+  border: 1px solid var(--border-color, #2a2f3a);
+  color: var(--muted-color, #6b7280);
+  padding: 5px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.changelog-filter::before { content: '--'; opacity: 0.6; }
+.changelog-filter.active,
+.changelog-filter:hover {
+  border-color: var(--accent-color, #4ade80);
+  color: var(--accent-color, #4ade80);
+}
+.changelog-search {
+  font-family: var(--term-mono);
+  background: var(--dark-color, #131820);
+  border: 1px solid var(--border-color, #2a2f3a);
+  color: var(--light-color, #e6e6e6);
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-size: 12px;
+  flex: 1;
+  min-width: 220px;
+}
+.changelog-empty { color: var(--muted-color, #6b7280); }
+
+.changelog-item { margin-bottom: 18px; }
+.changelog-item.is-hidden { display: none; }
+.changelog-commit-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.changelog-hash { color: var(--accent-hover-color, #f59e0b); font-size: 12px; }
+.changelog-job-title { color: var(--light-color, #e6e6e6); font-weight: 700; font-size: 15px; margin: 0; }
+.changelog-company { color: var(--accent-color, #4ade80); font-size: 13px; margin: 2px 0; }
+.changelog-dates { color: var(--muted-color, #6b7280); font-size: 12px; margin: 0 0 6px; }
+.changelog-details { margin-top: 10px; border-top: 1px dashed var(--border-color, #2a2f3a); padding-top: 10px; }
+.changelog-details p { font-size: 13px; margin: 0 0 8px; }
+.timeline-bullets { padding-left: 18px; font-size: 13px; margin: 0 0 8px; }
+.timeline-skills { font-size: 12px; margin-top: 8px; }
+.timeline-skills-label { display: block; color: var(--muted-color, #6b7280); margin-bottom: 4px; }
+.timeline-skills-label::before { content: '# '; }
+.timeline-skills-group { margin-bottom: 3px; color: var(--light-color, #cfd3da); }
+.timeline-skills-group span { color: var(--accent-hover-color, #f59e0b); }
+
+/* ==========================================================
+   Skills
+   ========================================================== */
+.skills-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.skill-group { margin-bottom: 4px; }
+.skill-group-name { color: var(--muted-color, #6b7280); font-size: 12px; margin: 0 0 6px; }
+.skill-group-name::before { content: '// '; }
+.skill-array { margin: 0 0 18px; font-size: 13px; line-height: 1.8; }
+.skill-sub { color: var(--muted-color, #6b7280); font-size: 11px; margin: 8px 0 2px 14px; }
+@media (max-width: 700px) {
+  .skills-groups { grid-template-columns: 1fr; }
+}
+
+/* ==========================================================
+   Portfolio — listing "ls -la projects/"
+   ========================================================== */
+.ls-header {
+  display: grid;
+  grid-template-columns: 90px 1fr 90px;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--muted-color, #6b7280);
+  padding: 0 14px 8px;
+  border-bottom: 1px solid var(--border-color, #2a2f3a);
+}
+.ls-row {
+  display: grid;
+  grid-template-columns: 90px 1fr 90px;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-color, #1c212a);
+  cursor: pointer;
+  transition: background 0.15s ease-in-out;
+}
+.ls-row:hover { background: rgba(255, 255, 255, 0.03); }
+.ls-perms { color: var(--muted-color, #6b7280); font-size: 12px; }
+.ls-name { color: var(--accent-color, #4ade80); font-size: 13px; }
+.ls-name .ls-cat { color: var(--muted-color, #6b7280); font-size: 11px; display: block; margin-top: 2px; }
+.ls-date { color: var(--muted-color, #6b7280); font-size: 11px; text-align: right; }
+@media (max-width: 600px) {
+  .ls-header { display: none; }
+  .ls-row { grid-template-columns: 1fr; }
+  .ls-date { text-align: left; }
+}
+
+/* Modal projet — implémentation vanilla JS (pas de dépendance jQuery
+   pour ce template, cohérent avec l'esprit CLI minimal). */
+.term-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 9998;
+  display: none;
+}
+.term-modal-overlay.is-open { display: block; }
+.project-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 92%;
+  max-width: 700px;
+  max-height: 85vh;
+  overflow-y: auto;
+  z-index: 9999;
+  display: none;
+}
+.project-modal.is-open { display: block; }
+.project-modal-close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-size: 22px;
+  color: var(--muted-color, #6b7280);
+  cursor: pointer;
+  line-height: 1;
+}
+.project-modal-close:hover { color: var(--accent-hover-color, #f59e0b); }
+.project-modal-category {
+  display: inline-block;
+  color: var(--accent-hover-color, #f59e0b);
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+.project-modal-category::before { content: '# '; }
+.project-modal-meta { color: var(--muted-color, #6b7280); font-size: 12px; margin-bottom: 16px; }
+.project-modal-cover { width: 100%; border-radius: 4px; margin-bottom: 16px; border: 1px solid var(--border-color, #2a2f3a); }
+.markdown-rendered h1, .markdown-rendered h2, .markdown-rendered h3 { color: var(--light-color, #e6e6e6); }
+.markdown-rendered pre { background: var(--bg-color, #0a0e14); padding: 12px; border-radius: 4px; overflow-x: auto; border: 1px solid var(--border-color, #2a2f3a); }
+.markdown-rendered code { background: var(--bg-color, #0a0e14); padding: 2px 5px; border-radius: 3px; }
+.markdown-rendered a { color: var(--accent-color, #4ade80); }
+
+/* ==========================================================
+   Features / Passions
+   ========================================================== */
+.interests-list { list-style: none; padding: 0; margin: 0; }
+.interests-list li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-color, #1c212a);
+}
+.interests-list li:last-child { border-bottom: 0; }
+.interests-icon {
+  color: var(--accent-color, #4ade80);
+  width: 22px;
+  text-align: center;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+.interests-title { color: var(--light-color, #e6e6e6); font-weight: 700; font-size: 14px; margin: 0 0 3px; }
+.interests-desc { color: var(--muted-color, #6b7280); font-size: 13px; margin: 0; }
+
+/* ==========================================================
+   Contact
+   ========================================================== */
+.contact-field { margin-bottom: 16px; }
+.contact-field label {
+  display: block;
+  font-size: 12px;
+  color: var(--accent-color, #4ade80);
+  margin-bottom: 6px;
+}
+.contact-field label::before { content: '> '; color: var(--muted-color, #6b7280); }
+.contact-field input,
+.contact-field textarea {
+  width: 100%;
+  font-family: var(--term-mono);
+  background: var(--bg-color, #0a0e14);
+  border: 1px solid var(--border-color, #2a2f3a);
+  color: var(--light-color, #e6e6e6);
+  border-radius: 4px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.contact-field textarea { min-height: 110px; resize: vertical; }
+#submit-loader { display: none; margin-top: 10px; color: var(--muted-color, #6b7280); font-size: 13px; }
+#message-warning, #message-success { display: none; margin-top: 14px; padding: 10px 14px; border-radius: 4px; font-size: 13px; }
+#message-warning { background: rgba(255, 95, 86, 0.1); border: 1px solid #ff5f56; color: #ff8a83; }
+#message-success { background: rgba(74, 222, 128, 0.1); border: 1px solid var(--accent-color, #4ade80); color: var(--accent-color, #4ade80); }
+.contact-info-list { list-style: none; padding: 0; margin: 0 0 20px; font-size: 13px; }
+.contact-info-list li { margin-bottom: 8px; }
+.contact-info-list .flag { color: var(--accent-hover-color, #f59e0b); }
+
+/* ==========================================================
+   Footer
+   ========================================================== */
+#footer {
+  border-top: 1px solid var(--border-color, #2a2f3a);
+  padding: 30px 0;
+  font-size: 13px;
+  color: var(--muted-color, #6b7280);
+}
+#footer .footer-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+#footer a { color: var(--muted-color, #6b7280); margin-left: 14px; }
+#footer a:hover { color: var(--accent-color, #4ade80); }
+
+/* ==========================================================
+   Responsive
+   ========================================================== */
+@media (max-width: 767px) {
+  .section { padding: 50px 0; }
+  .hero-photo { float: none; display: block; margin: 0 auto 16px; }
+  .term-body { padding: 20px; }
+}

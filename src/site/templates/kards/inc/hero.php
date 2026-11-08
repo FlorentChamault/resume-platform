@@ -1,6 +1,13 @@
 	<!-- intro section
    ================================================== -->
-   <section id="intro">
+   <!-- Fond personnalisable depuis le bo > Profile (hero_photo) : vide ->
+        fond par défaut du thème (images/intro-bg.jpg, inchangé). background-size
+        "contain" (voir custom.css .has-hero-photo) plutôt que "cover" : une
+        photo perso n'est pas cadrée pour ce bandeau très large/peu haut,
+        "cover" en montrait un fragment très zoomé -> on préfère la voir
+        entière (quitte à garder le fond de couleur visible autour) sans
+        agrandir la section. -->
+   <section id="intro"<?= !empty($profile->hero_photo) ? ' class="has-hero-photo" style="background-image: url(\'' . htmlspecialchars($profile->hero_photo) . '\')"' : '' ?>>
 
    	<div class="intro-overlay"></div>
 

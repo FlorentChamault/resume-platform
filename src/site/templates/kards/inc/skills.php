@@ -8,7 +8,7 @@
 		</div>
 	</div> <!-- /section-intro -->
 
-	<div class="row skill-groups">
+	<div class="skill-groups">
 		<?php foreach ($skills as $group_name => $group_skills): ?>
 		<?php
 		    // Sous-catégorie optionnelle (skills.subcategory, texte libre) :
@@ -23,7 +23,7 @@
 		    }
 		    $names = fn($skills) => implode(', ', array_map(fn($s) => $s->skill_name, $skills));
 		?>
-		<div class="col-four tab-full skill-group">
+		<div class="skill-group">
 			<h5><?= htmlspecialchars($group_name) ?></h5>
 			<?php if (!empty($flat)): ?>
 			<p class="skill-list"><?= htmlspecialchars($names($flat)) ?></p>

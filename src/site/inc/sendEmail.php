@@ -1,14 +1,13 @@
 <?php
 
 // Destinataire = profile.email (géré depuis le bo), pas d'adresse en dur.
+// Optionnel désormais : la boîte de réception (bo > Messages) est la
+// source de vérité et ne dépend pas d'un email de profil renseigné -> un
+// profil sans email configuré capture quand même les messages, il ne
+// tente simplement pas l'envoi mail best-effort.
 require __DIR__ . '/../functions.php';
 $profile = get_profile()[0] ?? null;
 $siteOwnersEmail = $profile->email ?? '';
-
-if ($siteOwnersEmail === '') {
-    http_response_code(500);
-    die('Contact form misconfigured: no profile email set.');
-}
 
 if($_POST) {
 
@@ -52,11 +51,27 @@ if($_POST) {
 
    if (empty($error)) {
 
-      ini_set("sendmail_from", $siteOwnersEmail); // for windows server
-      $mail = mail($siteOwnersEmail, $subject, $message, $headers);
+      // Capture en base = source de vérité fiable pour la boîte de
+      // réception du bo (bo > Messages), indépendante de la délivrabilité
+      // mail (voir tentative best-effort ci-dessous : pas de relais SMTP
+      // configuré sur ce conteneur -> mail() échoue probablement toujours).
+      $stmt = $db->prepare(
+          "INSERT INTO contact_messages (name, email, subject, message, ip) VALUES (:name, :email, :subject, :message, :ip)"
+      );
+      $stmt->execute([
+          'name' => $name,
+          'email' => $email,
+          'subject' => $subject,
+          'message' => $contact_message,
+          'ip' => get_client_ip(),
+      ]);
 
-		if ($mail) { echo "OK"; }
-      else { echo "Something went wrong. Please try again."; }
+      if ($siteOwnersEmail !== '') {
+          ini_set("sendmail_from", $siteOwnersEmail); // for windows server
+          @mail($siteOwnersEmail, $subject, $message, $headers);
+      }
+
+      echo "OK";
 
 	} # end if - no validation error
 

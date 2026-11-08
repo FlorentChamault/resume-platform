@@ -31,9 +31,9 @@
 
    <!-- Java Script
    ================================================== -->
-   <script src="js/jquery-2.1.3.min.js"></script>
-   <script src="js/plugins.js"></script>
-   <script src="js/main.js"></script>
+   <script src="/templates/kards/js/jquery-2.1.3.min.js"></script>
+   <script src="/templates/kards/js/plugins.js"></script>
+   <script src="/templates/kards/js/main.js"></script>
 
    <!-- Rendu Markdown -> HTML du contenu des modals projet (voir
         inc/portfolio.php : .markdown-source contient le Markdown brut,

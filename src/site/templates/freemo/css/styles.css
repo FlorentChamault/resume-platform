@@ -1,0 +1,546 @@
+@charset "utf-8";
+/*------------------------------------------------------------------
+Template "Freemo" — adapté depuis le thème HTML original (Diego
+Pereira @ DotRex) pour le CV de Jane Doe.
+
+Thème clair natif (fond blanc, texte marine) volontairement DISTINCT
+du thème sombre de Kards -> seules --accent-color/--accent-hover-color/
+--border-color sont branchées sur le Customizer couleurs du bo (rôles
+qui ont un sens quel que soit le thème clair/sombre). Fond, texte,
+sections restent en dur : les brancher sur --bg-color/--dark-color
+partagés casserait le rendu par défaut (ces variables sont calées sur
+le thème sombre de Kards en base).
+--------------------------------------------------------------------*/
+
+/* ==========================================================
+   General
+   ========================================================== */
+html {
+  background: #e9e9e9;
+}
+body {
+  font-family: 'PT Sans', sans-serif;
+  -webkit-font-smoothing: subpixel-antialiased;
+  background: #fafafa;
+  color: #333;
+}
+.section {
+  padding-top: 60px;
+  padding-bottom: 60px;
+}
+.contrast {
+  background: #f2f2f2;
+}
+.col-no-padding {
+  padding: 0 !important;
+}
+a {
+  color: var(--accent-color, #09afad);
+}
+a:hover,
+a:focus {
+  color: var(--accent-hover-color, #da222b);
+  text-decoration: none;
+}
+
+/* ==========================================================
+   Typography
+   ========================================================== */
+.title1, .title2, .title3, .title4, .title5, .titleM {
+  color: #031634;
+  font-weight: bold;
+}
+.title1 { font-size: 36px; line-height: 44px; margin-bottom: 20px; }
+.title2 { font-size: 24px; margin-bottom: 10px; }
+.title3 { font-size: 20px; }
+.title4 { font-size: 14px; margin-bottom: 7px; }
+p { font-size: 15px; line-height: 24px; margin-bottom: 22px; }
+
+.title-of-section {
+  text-align: center;
+  margin-top: 0;
+  margin-bottom: 50px;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: #ffffff;
+  display: inline-block;
+  padding: 8px 24px 6px;
+  background: var(--accent-color, #09afad);
+  font-size: 32px;
+  border-radius: 6px;
+}
+.title-of-section-wrap { text-align: center; }
+
+/* ==========================================================
+   Buttons
+   ========================================================== */
+.btn, .button {
+  display: inline-block;
+  border: 0;
+  border-radius: 4px;
+  background: var(--accent-hover-color, #da222b);
+  color: #ffffff !important;
+  padding: 14px 30px;
+  font-weight: bold;
+  text-transform: uppercase;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  transition: all 0.3s ease-in-out;
+  cursor: pointer;
+}
+.btn:hover, .button:hover {
+  background: var(--accent-color, #09afad);
+  color: #ffffff !important;
+}
+.btn-stroke {
+  background: transparent;
+  color: var(--accent-color, #09afad) !important;
+  border: 2px solid var(--accent-color, #09afad);
+}
+.btn-stroke:hover {
+  background: var(--accent-color, #09afad);
+  color: #ffffff !important;
+}
+
+/* ==========================================================
+   Forms
+   ========================================================== */
+.form-control {
+  width: 100% !important;
+  border-radius: 4px;
+  height: 48px;
+  font-size: 14px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border-color, #d8d8d8);
+  font-family: 'PT Sans', sans-serif;
+  background-color: #ffffff;
+  padding: 10px 15px;
+}
+textarea.form-control {
+  min-height: 120px;
+  height: auto;
+}
+#submit-loader { display: none; margin-top: 10px; color: #888; }
+#message-warning, #message-success {
+  display: none;
+  margin-top: 15px;
+  padding: 12px 18px;
+  border-radius: 4px;
+}
+#message-warning { background: #fdecea; color: #b3261e; }
+#message-success { background: #e6f6ea; color: #1e7b34; }
+
+/* ==========================================================
+   Header / Nav
+   ========================================================== */
+#header {
+  background: rgba(255, 255, 255, 0.97);
+  width: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 8888;
+  box-shadow: 0 3px 5px 0 rgba(0, 0, 0, 0.06);
+  transition: all 0.3s ease-in-out;
+}
+#header.header-stick {
+  position: fixed !important;
+}
+#header .navbar {
+  margin-bottom: 0;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  transition: all 0.3s ease-in-out;
+}
+#header.header-stick .navbar {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.navbar-brand {
+  font-size: 22px;
+  font-weight: bold;
+  color: #031634 !important;
+  letter-spacing: 1px;
+}
+.navbar-brand span { color: var(--accent-color, #09afad); }
+.navbar-nav > li > a {
+  color: #031634;
+  font-weight: bold;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.navbar-nav > li > a:hover,
+.navbar-nav > li > a:focus {
+  color: #ffffff !important;
+  background: var(--accent-color, #09afad) !important;
+}
+.navbar-toggle { border-color: var(--border-color, #d8d8d8); }
+.navbar-toggle .icon-bar { background-color: #031634; }
+
+#footer {
+  color: #ffffff;
+  background: #031634;
+  padding: 30px 0;
+}
+#footer a { color: #ffffff; }
+#footer a:hover { color: var(--accent-color, #09afad); }
+.footer-quote { margin-bottom: 0; }
+.social-icons a,
+.social-icons-footer a {
+  display: inline-block;
+  text-align: center;
+  width: 34px;
+  height: 34px;
+  line-height: 34px;
+  background: var(--accent-color, #09afad);
+  border-radius: 100%;
+  color: #ffffff !important;
+  margin-right: 6px;
+  transition: all 0.3s ease-in-out;
+}
+.social-icons a:hover,
+.social-icons-footer a:hover {
+  background: var(--accent-hover-color, #da222b);
+}
+
+/* ==========================================================
+   Hero (mini-hero)
+   ========================================================== */
+.section-mini-hero {
+  min-height: 420px;
+  background: linear-gradient(135deg, #031634 0%, var(--accent-color, #09afad) 130%);
+  color: #ffffff;
+  position: relative;
+  text-align: center;
+  padding-top: 150px;
+  padding-bottom: 40px;
+}
+/* Photo de fond personnalisée (bo > Profile) : dégradé en overlay (voir
+   inc/hero.php) + habillage photo plutôt que couleur pleine. "cover"
+   (pas "contain") : testé avec Playwright sur ce bandeau large/peu haut
+   (420px) ET en mobile (étroit/haut) -> "contain" réduisait la photo à
+   un mince filet quasi invisible dès qu'un axe de la fenêtre était très
+   différent du ratio de la photo. "cover" reste correct dans les deux
+   cas pour une photo cadrée normalement (sujet proche du centre). */
+.section-mini-hero.has-hero-photo {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+/* Degrade allege pour une photo perso (voir inc/hero.php) -> compense par
+   une ombre portee sur le texte pour rester lisible quel que soit le
+   contenu/la luminosite de la photo (meme raisonnement que Kards). */
+.section-mini-hero.has-hero-photo .mini-hero-title,
+.section-mini-hero.has-hero-photo .mini-hero-subtitle {
+  text-shadow: 0 2px 16px rgba(0, 0, 0, .9), 0 1px 4px rgba(0, 0, 0, .9);
+}
+.profile-pic img {
+  border-radius: 100%;
+  border: 6px solid rgba(255, 255, 255, 0.8);
+  max-width: 180px;
+  width: 100%;
+}
+.mini-hero-subtitle {
+  font-size: 15px;
+  font-weight: normal;
+  margin-top: 0;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #ffffff;
+  opacity: 0.9;
+}
+.mini-hero-title {
+  font-size: 40px;
+  font-weight: normal;
+  margin-bottom: 8px;
+  margin-top: 15px;
+  color: #ffffff;
+}
+.mini-hero-title strong { font-weight: bold; }
+
+/* ==========================================================
+   Features (Passions / Competencies)
+   ========================================================== */
+.section-features { padding-top: 70px; }
+.feature-item {
+  text-align: center;
+  margin-bottom: 30px;
+  background: #ffffff;
+  border: 1px solid var(--border-color, #eee);
+  position: relative;
+  padding: 35px 15px 20px;
+  border-radius: 6px;
+  transition: all 0.3s ease-in-out;
+}
+.feature-item:hover {
+  margin-top: -5px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+.feature-icon {
+  text-align: center;
+  font-size: 22px;
+  color: #ffffff;
+  background: var(--accent-color, #09afad);
+  border-radius: 100%;
+  width: 50px;
+  height: 50px;
+  line-height: 50px;
+  margin: 0 auto;
+  position: absolute;
+  top: -25px;
+  left: 50%;
+  margin-left: -25px;
+}
+.feature-title {
+  font-size: 15px;
+  font-weight: bold;
+  text-transform: uppercase;
+  margin-top: 10px;
+}
+.feature-description p { font-size: 13px; line-height: 18px; margin-bottom: 0; color: #666; }
+
+/* ==========================================================
+   About
+   ========================================================== */
+.section-about { padding-top: 60px; padding-bottom: 60px; }
+.about-picture img { width: 100%; border-radius: 6px; }
+.section-about .title3 {
+  border-bottom: 1px dotted var(--border-color, #ccc);
+  padding-bottom: 4px;
+  text-transform: uppercase;
+  font-size: 14px;
+}
+
+/* ==========================================================
+   Portfolio
+   ========================================================== */
+.portfolio-item { margin-bottom: 24px; }
+.portfolio-thumbnail {
+  min-height: 220px;
+  display: block;
+  position: relative;
+  color: #ffffff;
+  background-size: cover;
+  background-position: center;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.portfolio-thumbnail:hover .portfolio-description-wrapper {
+  opacity: 1;
+}
+.portfolio-description-wrapper {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0; left: 0;
+  background: rgba(3, 22, 52, 0.85);
+  text-align: center;
+  transition: all 0.3s ease-in-out;
+  opacity: 0;
+}
+.portfolio-description {
+  position: absolute;
+  width: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0 15px;
+}
+.portfolio-title { font-weight: bold; font-size: 20px; color: #fff; margin-bottom: 5px; }
+.folio-types { color: var(--accent-color, #6fd9d7); font-size: 12px; text-transform: uppercase; }
+
+/* Modal détail projet (Magnific Popup) */
+.project-modal {
+  position: relative;
+  background: #fff;
+  padding: 35px;
+  width: auto;
+  max-width: 700px;
+  margin: 40px auto;
+  border-radius: 6px;
+  text-align: left;
+}
+.project-modal-close {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  font-size: 28px;
+  color: #999;
+  line-height: 1;
+}
+.project-modal-close:hover { color: var(--accent-hover-color, #da222b); }
+.project-modal-category {
+  display: inline-block;
+  background: var(--accent-color, #09afad);
+  color: #fff;
+  font-size: 11px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 3px;
+  margin-bottom: 10px;
+}
+.project-modal-meta { color: #888; font-size: 13px; margin-bottom: 20px; }
+.project-modal-cover { width: 100%; border-radius: 6px; margin-bottom: 20px; }
+.markdown-rendered h1, .markdown-rendered h2, .markdown-rendered h3 { color: #031634; }
+.markdown-rendered pre { background: #f5f5f5; padding: 12px; border-radius: 4px; overflow-x: auto; }
+.markdown-rendered code { background: #f5f5f5; padding: 2px 5px; border-radius: 3px; }
+
+/* ==========================================================
+   Skills
+   ========================================================== */
+.section-skills .skill-group { margin-bottom: 30px; }
+.section-skills .skill-group-title {
+  color: #031634;
+  font-weight: bold;
+  text-transform: uppercase;
+  font-size: 14px;
+  margin-bottom: 15px;
+  border-bottom: 2px solid var(--accent-color, #09afad);
+  display: inline-block;
+  padding-bottom: 4px;
+}
+.skills-list { list-style: none; padding-left: 0; margin-bottom: 0; }
+.skills-list li { margin-bottom: 14px; }
+.skill-subcategory { font-size: 11px; text-transform: uppercase; color: #999; margin: 10px 0 4px; }
+.progress {
+  position: relative;
+  height: 26px;
+  margin-bottom: 4px;
+  background: #eee;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: none;
+}
+.progress-bar {
+  background: var(--accent-color, #09afad);
+  height: 100%;
+  transition: width 0.4s ease-in-out;
+}
+.progress-type {
+  position: absolute;
+  left: 10px;
+  top: 0;
+  font-size: 12px;
+  line-height: 26px;
+  color: #031634;
+  font-weight: bold;
+  z-index: 2;
+}
+.progress-completed {
+  position: absolute;
+  right: 10px;
+  top: 0;
+  font-size: 12px;
+  line-height: 26px;
+  color: #fff;
+  z-index: 2;
+  mix-blend-mode: difference;
+}
+
+/* ==========================================================
+   Changelog (timeline Expérience/Formation/Voyages)
+   — mêmes classes/logique que templates/kards/inc/resume.php,
+   réhabillées dans le langage visuel clair de Freemo.
+   ========================================================== */
+#changelog { background: #fff; }
+#changelog-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 40px;
+}
+.changelog-filters { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.changelog-filter {
+  border: 1px solid var(--border-color, #d8d8d8);
+  background: #fff;
+  color: #031634;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  text-transform: uppercase;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+.changelog-filter.active,
+.changelog-filter:hover {
+  background: var(--accent-color, #09afad);
+  border-color: var(--accent-color, #09afad);
+  color: #fff;
+}
+.changelog-search {
+  border: 1px solid var(--border-color, #d8d8d8);
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 13px;
+  min-width: 260px;
+}
+.changelog-empty { text-align: center; color: #999; }
+
+#changelog-timeline {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.changelog-item {
+  position: relative;
+  width: 100%;
+  padding: 0 0 24px 65px;
+  box-sizing: border-box;
+}
+.changelog-item.is-hidden { display: none; }
+.changelog-item .changelog-ico {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40px;
+  height: 40px;
+  line-height: 40px;
+  text-align: center;
+  border-radius: 100%;
+  background: var(--accent-color, #09afad);
+  color: #fff;
+  z-index: 2;
+}
+.changelog-box {
+  background: #fff;
+  border: 1px solid var(--border-color, #eee);
+  border-radius: 6px;
+  padding: 20px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+.changelog-job-title, .changelog-box h4 { color: #031634; font-weight: bold; margin: 0 0 4px; font-size: 16px; }
+.changelog-company { color: var(--accent-color, #09afad); font-weight: bold; font-size: 13px; margin-bottom: 4px; }
+.changelog-dates { color: #999; font-size: 12px; margin-bottom: 0; }
+.changelog-details { margin-top: 12px; border-top: 1px dotted var(--border-color, #ddd); padding-top: 12px; }
+.changelog-details p { font-size: 13px; margin-bottom: 8px; }
+.timeline-bullets { padding-left: 18px; font-size: 13px; }
+.timeline-skills { margin-top: 10px; font-size: 12px; }
+.timeline-skills-label { display: block; color: #031634; margin-bottom: 4px; }
+.timeline-skills-group { margin-bottom: 3px; color: #666; }
+.timeline-skills-group span { color: #031634; font-weight: bold; }
+
+@media (max-width: 768px) {
+  .changelog-search { min-width: 0; width: 100%; }
+}
+
+/* ==========================================================
+   Contact
+   ========================================================== */
+.section-contact {
+  background: #031634;
+  color: #ffffff;
+}
+.section-contact .title-of-section { background: var(--accent-color, #09afad); }
+.contact-box h4 { color: #ffffff; margin-top: 20px; }
+.contact-box p { color: rgba(255, 255, 255, 0.8); }
+
+/* ==========================================================
+   Responsive
+   ========================================================== */
+@media (max-width: 767px) {
+  .title-of-section { font-size: 24px; }
+  .section { padding-top: 40px; padding-bottom: 40px; }
+  .navbar-collapse { background: #fff; }
+}

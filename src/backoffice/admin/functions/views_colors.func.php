@@ -1,11 +1,10 @@
 <?php
 if (isset($_POST['save_colors'])) {
 
-    $colors = [
-        'color_accent' => $_POST['color_accent'] ?? '',
-        'color_dark' => $_POST['color_dark'] ?? '',
-        'color_bg' => $_POST['color_bg'] ?? '',
-    ];
+    $colors = [];
+    foreach (array_keys(get_site_colors()) as $key) {
+        $colors[$key] = $_POST[$key] ?? '';
+    }
 
     $errors = [];
     foreach ($colors as $key => $value) {
@@ -27,8 +26,17 @@ if (isset($_POST['save_colors'])) {
 function get_site_colors()
 {
     global $db;
-    $defaults = ['color_accent' => '#FF0077', 'color_dark' => '#313131', 'color_bg' => '#151515'];
-    $req = $db->query("SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('color_accent', 'color_dark', 'color_bg')");
+    $defaults = [
+        'color_accent' => '#FF0077',
+        'color_accent_hover' => '#cc005f',
+        'color_dark' => '#313131',
+        'color_bg' => '#151515',
+        'color_bg_light' => '#ebebeb',
+        'color_muted' => '#888888',
+        'color_light' => '#FFFFFF',
+        'color_border' => '#d8d8d8',
+    ];
+    $req = $db->query("SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('" . implode("','", array_keys($defaults)) . "')");
     $colors = $defaults;
     while ($row = $req->fetchObject()) {
         $colors[$row->setting_key] = $row->setting_value;

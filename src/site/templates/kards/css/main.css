@@ -156,7 +156,7 @@ p.lead {
 	font-family: "lora-regular", serif;
 	font-size: 2rem;
 	line-height: 1.8;
-	color: #888888;
+	color: var(--muted-color, #888888);
 }
 @media only screen and (max-width:768px) {
 	p.lead {
@@ -212,7 +212,7 @@ blockquote cite:before {
 	content: "\2014 \0020";
 }
 blockquote cite a, blockquote cite a:visited {
-	color: #888888;
+	color: var(--muted-color, #888888);
 	border: none;
 }
 abbr {
@@ -220,7 +220,7 @@ abbr {
 	font-variant: small-caps;
 	text-transform: lowercase;
 	letter-spacing: .05rem;
-	color: #888888;
+	color: var(--muted-color, #888888);
 }
 var, kbd, samp, code, pre {
 	font-family: Consolas, "Andale Mono", Courier, "Courier New", monospace;
@@ -594,7 +594,7 @@ input[type="url"]:focus,
 input[type="password"]:focus,
 textarea:focus,
 select:focus {
-	color: #cc005f;
+	color: var(--accent-hover-color, #cc005f);
 	border-bottom: 1px solid var(--accent-color, #FF0077);
 }
 label, legend {
@@ -660,7 +660,7 @@ input[type="button"] {
 	line-height: 5.4rem;
 	padding: 0 3rem;
 	margin: 0 .3rem 1.2rem 0;
-	background: #d8d8d8;
+	background: var(--border-color, #d8d8d8);
 	color: var(--dark-color, #313131);
 	text-decoration: none;
 	cursor: pointer;
@@ -695,7 +695,7 @@ input[type="submit"].button-primary,
 input[type="reset"].button-primary,
 input[type="button"].button-primary {
 	background: var(--dark-color, #313131);
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 }
 .button.button-primary:hover,
 a.button.button-primary:hover,
@@ -910,7 +910,7 @@ button::-moz-focus-inner, input::-moz-focus-inner {
 	display: inline-block;
 	margin: 0 1.5rem 3rem 0;
 	padding: 0 1.5rem 0 0;
-	border-right: 1px solid #ccc;
+	border-right: 1px solid var(--border-color, #ccc);
 }
 .stats-tabs li:last-child {
 	margin: 0;
@@ -932,7 +932,7 @@ button::-moz-focus-inner, input::-moz-focus-inner {
 	margin: .6rem 0 0 0;
 	font-size: 1.4rem;
 	font-family: "poppins-regular", sans-serif;
-	color: #888888;
+	color: var(--muted-color, #888888);
 }
 
 /**
@@ -1020,7 +1020,7 @@ button::-moz-focus-inner, input::-moz-focus-inner {
  * ------------------------------------------------------------------- 
  */
 .grey-section {
-	background: #ebebeb;
+	background: var(--bg-light-color, #ebebeb);
 }
 .grey-section p.lead {
 	color: #7d7d7d;
@@ -1245,7 +1245,7 @@ header .logo a {
 }
 .main-navigation li a {
 	display: block;
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 	width: auto;
 	padding: 15px 0;
 	line-height: 16px;
@@ -1325,7 +1325,7 @@ header .logo a {
 	transform: translateY(-2.1rem);
 }
 .intro-content h1 {
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 	font-family: "poppins-medium", sans-serif;
 	font-size: 8.4rem;
 	line-height: 1.071;
@@ -1337,7 +1337,7 @@ header .logo a {
 	text-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
 }
 .intro-content h5 {
-	color: #cc005f;
+	color: var(--accent-hover-color, #cc005f);
 	font-family: "poppins-bold", sans-serif;
 	font-size: 2.3rem;
 	line-height: 1.565;
@@ -1352,7 +1352,7 @@ header .logo a {
 	line-height: 2.4rem;
 	text-transform: uppercase;
 	letter-spacing: .2rem;
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 	text-shadow: 0 0 6px rgba(0, 0, 0, 0.2);
 }
 .intro-content .intro-position span {
@@ -1380,7 +1380,7 @@ header .logo a {
 	color: rgba(255, 255, 255, 0.3);
 }
 .intro-content .button {
-	color: #FFFFFF !important;
+	color: var(--light-color, #FFFFFF) !important;
 	border-color: rgba(255, 255, 255, 0.3);
 	height: 6rem !important;
 	line-height: 5.4rem !important;
@@ -1391,7 +1391,7 @@ header .logo a {
 	letter-spacing: .25rem;
 }
 .intro-content .button:hover, .intro-content .button:focus {
-	border-color: #cc005f;
+	border-color: var(--accent-hover-color, #cc005f);
 }
 .intro-content .button::after {
 	display: inline-block;
@@ -1420,10 +1420,10 @@ header .logo a {
 	padding: 0;
 }
 .intro-social li a, .intro-social li a:visited {
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 }
 .intro-social li a:hover, .intro-social li a:focus {
-	color: #cc005f;
+	color: var(--accent-hover-color, #cc005f);
 }
 
 /**
@@ -1567,7 +1567,7 @@ PROFILE
 .profile-content .info-list li span {
 	display: block;
 	font-family: "poppins-regular", sans-serif;
-	color: #888888;
+	color: var(--muted-color, #888888);
 	font-size: 1.5rem;
 	line-height: 1;
 }
@@ -1580,7 +1580,7 @@ PROFILE
  * ------------------------------------------------------------------- 
  */
 #about {
-	background: #FFFFFF;
+	background: var(--light-color, #FFFFFF);
 	padding-top: 12rem;
 	padding-bottom: 15rem;
 }
@@ -1636,7 +1636,7 @@ PROFILE
 .about-content .info-list li span {
 	display: block;
 	font-family: "poppins-regular", sans-serif;
-	color: #888888;
+	color: var(--muted-color, #888888);
 	font-size: 1.5rem;
 	line-height: 1;
 }
@@ -1751,7 +1751,7 @@ PROFILE
 	background: var(--dark-color, #313131);
 	border-radius: 50%;
 	text-align: center;
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 	position: absolute;
 	left: 35%;
 	top: .9rem;
@@ -1775,7 +1775,7 @@ PROFILE
 #resume .timeline-header p {
 	font-family: "poppins-regular", sans-serif;
 	font-size: 1.6rem;
-	color: #888888;
+	color: var(--muted-color, #888888);
 }
 #resume .timeline-content {
 	margin-left: 35%;
@@ -1880,7 +1880,7 @@ PROFILE
  * ------------------------------------------------------------------- 
  */
 #portfolio {
-	background: #FFFFFF;
+	background: var(--light-color, #FFFFFF);
 	padding-top: 12rem;
 	padding-bottom: 12rem;
 }
@@ -1931,7 +1931,7 @@ PROFILE
 }
 
 #portfolio .folio-title {
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 	font-size: 3.3rem;
 	padding: 0 3rem;
 	margin-bottom: 0;
@@ -1984,7 +1984,7 @@ PROFILE
  */
 .popup-modal {
 	max-width: 550px;
-	background: #FFFFFF;
+	background: var(--light-color, #FFFFFF);
 	position: relative;
 	margin: 0 auto;
 }
@@ -2028,7 +2028,7 @@ PROFILE
 	font-family: "poppins-bold", sans-serif;
 	font-size: 1.2rem;
 	line-height: 6rem;
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 	text-transform: uppercase;
 	letter-spacing: 3px;
 	cursor: pointer;
@@ -2046,7 +2046,7 @@ PROFILE
 	border-right: 1px solid rgba(200, 200, 200, 0.1);
 }
 .popup-modal .link-box a:hover {
-	background: #cc005f;
+	background: var(--accent-hover-color, #cc005f);
 	border: none;
 }
 @media only screen and (max-width:600px) {
@@ -2237,7 +2237,7 @@ PROFILE
 	color: var(--accent-color, #FF0077);
 }
 .services-list h3 {
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 }
 .services-list .desc {
 	color: rgba(255, 255, 255, 0.6);
@@ -2259,7 +2259,7 @@ PROFILE
 	margin: 1.2rem .8rem 0 .8rem;
 	border-radius: 50%;
 	display: inline-block;
-	background: #FFFFFF;
+	background: var(--light-color, #FFFFFF);
 }
 .owl-theme .owl-controls .owl-page.active span {
 	background: var(--accent-color, #FF0077);
@@ -2273,7 +2273,7 @@ PROFILE
  * ------------------------------------------------------------------- 
  */
 #stats {
-	background: #990047;
+	background: var(--accent-hover-color, #990047);
 	padding-top: 7.2rem;
 	padding-bottom: 6rem;
 	text-align: center;
@@ -2293,7 +2293,7 @@ PROFILE
 	color: #000000;
 }
 #stats .stat-count {
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 	font-size: 3.6rem;
 	margin-top: 1.2rem;
 	margin-bottom: 0;
@@ -2400,7 +2400,7 @@ PROFILE
 	letter-spacing: .1rem;
 	padding: 0 2rem;
 	margin: 0;
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 	background: var(--accent-color, #FF0077);
 }
 #contact form .form-field label::after {
@@ -2433,7 +2433,7 @@ PROFILE
 #contact input[type="password"]:focus,
 #contact input[type="email"]:focus {
 	border-color: var(--accent-color, #FF0077);
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 }
 #contact textarea {
 	min-height: 20rem;
@@ -2441,7 +2441,7 @@ PROFILE
 }
 #contact textarea:focus {
 	border-color: var(--accent-color, #FF0077);
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 }
 #contact button.submitform {
 	font-size: 1.5rem;
@@ -2453,10 +2453,10 @@ PROFILE
 	margin-top: 4.8rem;
 	width: 100%;
 	background: var(--accent-color, #FF0077);
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 }
 #contact button.submitform:hover, #contact button.submitform:focus {
-	background: #cc005f;
+	background: var(--accent-hover-color, #cc005f);
 }
 #message-warning, #message-success {
 	display: none;
@@ -2488,7 +2488,7 @@ PROFILE
 #submit-loader .text-loader {
 	display: none;
 	font-family: "poppins-bold", sans-serif;
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 	letter-spacing: .3rem;
 	text-transform: uppercase;
 }
@@ -2512,7 +2512,7 @@ PROFILE
 }
 .contact-info .icon i {
 	font-size: 4.2rem;
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 }
 .contact-info h5 {
 	color: var(--accent-color, #FF0077);
@@ -2533,7 +2533,7 @@ PROFILE
 .s-loader > div {
 	width: 1rem;
 	height: 1rem;
-	background-color: #FFFFFF;
+	background-color: var(--light-color, #FFFFFF);
 	border-radius: 100%;
 	display: inline-block;
 	margin-right: .9rem;
@@ -2586,7 +2586,7 @@ footer {
 	font-family: "poppins-regular", sans-serif;
 }
 footer a, footer a:visited {
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 }
 footer a:hover, footer a:focus {
 	color: var(--accent-color, #FF0077);
@@ -2611,7 +2611,7 @@ footer .footer-social li {
 	padding: 0;
 }
 footer .footer-social li a {
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 }
 footer .copyright span {
 	display: inline-block;
@@ -2668,8 +2668,8 @@ footer .copyright span:last-child::after {
 	width: 6rem;
 	line-height: 6.6rem;
 	text-align: center;
-	background: #cc005f;
-	color: #FFFFFF;
+	background: var(--accent-hover-color, #cc005f);
+	color: var(--light-color, #FFFFFF);
 	text-align: center;
 	text-transform: uppercase;
 	-moz-transition: all 0.3s ease-in-out;

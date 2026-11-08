@@ -29,6 +29,27 @@
                     </div>
                 </div>
 
+                <div class="row mb-3 align-items-center">
+                    <div class="col-auto">
+                        <?php if (!empty($profile->hero_photo)): ?>
+                        <img src="<?= CV_BASE_URL ?>/<?= htmlspecialchars($profile->hero_photo) ?>" width="120" height="80" style="object-fit: cover; border-radius: 4px;" alt="Photo de fond actuelle">
+                        <?php else: ?>
+                        <div class="text-muted small border rounded d-flex align-items-center justify-content-center" style="width:120px; height:80px;">Défaut</div>
+                        <?php endif; ?>
+                    </div>
+                    <div class="col">
+                        <label class="form-label" for="hero_photo">Photo de fond (section Hero)</label>
+                        <input class="form-control" id="hero_photo" name="hero_photo" type="file" accept="image/*">
+                        <div class="form-text" id="hero_photo-help">Fond de la 1ère section du CV (templates Kards et Freemo uniquement). Laisser vide pour garder la photo actuelle.</div>
+                        <?php if (!empty($profile->hero_photo)): ?>
+                        <div class="form-check mt-1">
+                            <input class="form-check-input" type="checkbox" id="remove_hero_photo" name="remove_hero_photo" value="1">
+                            <label class="form-check-label" for="remove_hero_photo">Retirer la photo (revenir au fond par défaut du template)</label>
+                        </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
                 <div class="row mb-3">
                     <div class="col-md-4">
                         <label class="form-label" for="title">Job title 1</label>
@@ -112,10 +133,6 @@
 // navigateur (max 1000px, réencodée en JPEG) avant l'envoi. Ça retire au
 // passage les métadonnées EXIF/GPS de la photo d'origine.
 (function () {
-    var input = document.getElementById('photo');
-    var help = document.getElementById('photo-help');
-    if (!input) return;
-
     function resizeImageFile(file, maxDim, quality) {
         return new Promise(function (resolve, reject) {
             var img = new Image();
@@ -139,20 +156,29 @@
         });
     }
 
-    input.addEventListener('change', function () {
-        var file = input.files[0];
-        if (!file) return;
+    function wireResize(inputId, helpId, filename, maxDim) {
+        var input = document.getElementById(inputId);
+        var help = document.getElementById(helpId);
+        if (!input) return;
 
-        help.textContent = 'Redimensionnement en cours...';
-        resizeImageFile(file, 1000, 0.85).then(function (blob) {
-            var resized = new File([blob], 'profile.jpg', { type: 'image/jpeg' });
-            var dt = new DataTransfer();
-            dt.items.add(resized);
-            input.files = dt.files;
-            help.textContent = 'Prêt à l\'envoi (' + Math.round(blob.size / 1024) + ' Ko, redimensionnée).';
-        }).catch(function () {
-            help.textContent = 'Redimensionnement impossible, envoi du fichier original (peut échouer si trop volumineux).';
+        input.addEventListener('change', function () {
+            var file = input.files[0];
+            if (!file) return;
+
+            help.textContent = 'Redimensionnement en cours...';
+            resizeImageFile(file, maxDim, 0.85).then(function (blob) {
+                var resized = new File([blob], filename, { type: 'image/jpeg' });
+                var dt = new DataTransfer();
+                dt.items.add(resized);
+                input.files = dt.files;
+                help.textContent = 'Prêt à l\'envoi (' + Math.round(blob.size / 1024) + ' Ko, redimensionnée).';
+            }).catch(function () {
+                help.textContent = 'Redimensionnement impossible, envoi du fichier original (peut échouer si trop volumineux).';
+            });
         });
-    });
+    }
+
+    wireResize('photo', 'photo-help', 'profile.jpg', 1000);
+    wireResize('hero_photo', 'hero_photo-help', 'hero.jpg', 1920);
 })();
 </script>

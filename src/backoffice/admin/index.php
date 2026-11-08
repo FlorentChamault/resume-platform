@@ -15,6 +15,10 @@
 
     $login_error = null;
     if (isset($_POST['email'], $_POST['password']) && empty($_SESSION['admin_id'])) {
+        if (is_ip_blocked(get_client_ip())) {
+            http_response_code(403);
+            exit('Forbidden');
+        }
         $attempted_email = trim($_POST['email']);
         $admin_id = verify_admin($attempted_email, $_POST['password']);
         log_login_attempt($attempted_email, (bool) $admin_id);
@@ -24,6 +28,7 @@
             header('Location: /');
             exit;
         }
+        maybe_autoblock_login_ip(get_client_ip());
         $login_error = 'Email ou mot de passe incorrect.';
     }
 

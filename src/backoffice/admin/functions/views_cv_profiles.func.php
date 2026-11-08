@@ -1,20 +1,8 @@
 <?php
 
-function unique_cv_profile_slug($name, $ignore_id = null)
-{
-    global $db;
-    $base = slugify($name);
-    $slug = $base;
-    $i = 2;
-    $req = $db->prepare("SELECT COUNT(*) FROM cv_profiles WHERE slug = :slug AND id_profile != :ignore_id");
-    while (true) {
-        $req->execute(['slug' => $slug, 'ignore_id' => $ignore_id ?? 0]);
-        if ((int) $req->fetchColumn() === 0) {
-            return $slug;
-        }
-        $slug = $base . '-' . $i++;
-    }
-}
+// unique_cv_profile_slug() vit dans main.func.php (chargé sur toutes les
+// pages, réutilisée par views_job_board.func.php pour les profils générés) ->
+// pas redéfinie ici.
 
 if (isset($_POST['save_cv_profile'])) {
     $id_profile = !empty($_POST['id_profile']) ? (int) $_POST['id_profile'] : null;

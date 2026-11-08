@@ -10,7 +10,7 @@
 
    			<div class="intro-info">
 
-   				<img src="<?= htmlspecialchars($profile->photo ?: 'images/profile-pic.jpg') ?>" alt="<?= htmlspecialchars($profile->full_name ?? '') ?>">
+   				<img src="<?= htmlspecialchars($profile->photo ?: '/templates/kards/images/profile-pic.jpg') ?>" alt="<?= htmlspecialchars($profile->full_name ?? '') ?>">
 
    				<!-- introduction est rédigé depuis le bo (auteur de confiance),
    				     peut contenir du HTML basique (<br>) -> pas d'échappement ici -->

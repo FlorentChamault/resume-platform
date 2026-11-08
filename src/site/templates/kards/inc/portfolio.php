@@ -25,7 +25,7 @@
 	               	<?php if (!empty($project->image)): ?>
 	               	<img src="<?= htmlspecialchars($project->image) ?>" alt="<?= htmlspecialchars($project->title) ?>">
 	               	<?php else: ?>
-	               	<img src="images/sample-image.jpg" alt="<?= htmlspecialchars($project->title) ?>">
+	               	<img src="/templates/kards/images/sample-image.jpg" alt="<?= htmlspecialchars($project->title) ?>">
 	               	<?php endif; ?>
 	                  <a href="#project-modal-<?= $project->id_project ?>" class="overlay">
 	                     <div class="folio-item-table">

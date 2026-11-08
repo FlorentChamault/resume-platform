@@ -102,6 +102,42 @@ function log_login_attempt($email, $success)
     ]);
 }
 
+// Même table blocked_ips que cv.example.com (base partagée) -> une IP
+// bloquée pour scan sur le front est aussi bloquée ici, et inversement.
+function is_ip_blocked($ip)
+{
+    global $db;
+    $req = $db->prepare("SELECT COUNT(*) FROM blocked_ips WHERE ip = :ip");
+    $req->execute(['ip' => $ip]);
+    return (int) $req->fetchColumn() > 0;
+}
+
+function autoblock_ip($ip, $reason)
+{
+    global $db;
+    $req = $db->prepare("INSERT IGNORE INTO blocked_ips (ip, reason) VALUES (:ip, :reason)");
+    $req->execute(['ip' => $ip, 'reason' => $reason]);
+}
+
+// Brute-force sur le login bo : bloque l'IP après plusieurs échecs
+// rapprochés. Seuil volontairement au-dessus d'une simple faute de frappe
+// (un admin qui se trompe 2-3 fois ne doit pas se bloquer lui-même).
+function maybe_autoblock_login_ip($ip)
+{
+    global $db;
+
+    if (is_ip_blocked($ip)) {
+        return;
+    }
+
+    $req = $db->prepare("SELECT COUNT(*) FROM login_attempts WHERE ip = :ip AND success = 0 AND attempted_at >= NOW() - INTERVAL 10 MINUTE");
+    $req->execute(['ip' => $ip]);
+    $recent_failures = (int) $req->fetchColumn();
+    if ($recent_failures >= 6) {
+        autoblock_ip($ip, "Auto : $recent_failures échecs de connexion en 10 minutes");
+    }
+}
+
 // Garde pour les points d'entrée directs (admin/ajax/*.php) qui
 // bypassent le routing de admin/index.php.
 function require_login()

@@ -78,6 +78,11 @@ function get_life_events(){
 // Skills taguées par poste (admin > Experience) -> tableau [id_job => [skill_name, ...]].
 // Non filtré par profil CV : décrit un fait passé (ce qu'on a utilisé à ce
 // poste), indépendant de la mise en avant faite par tel ou tel profil.
+// [id_job => [name_group => [skill_name, ...]]], groupes triés par
+// skill_group.order_group (même champ qui ordonne déjà la section
+// Skills -> globalement du plus technique au moins technique, un seul
+// réglage à ajuster dans le bo si l'ordre doit changer un jour, pas une
+// notion de "technicité" dupliquée ici).
 function get_experience_skills(array $job_ids){
     global $db;
     if (empty($job_ids)) {
@@ -85,17 +90,18 @@ function get_experience_skills(array $job_ids){
     }
     $placeholders = implode(',', array_fill(0, count($job_ids), '?'));
     $req = $db->prepare(
-        "SELECT experience_skills.id_job, skills.skill_name
+        "SELECT experience_skills.id_job, skills.skill_name, skill_group.name_group
          FROM experience_skills
          JOIN skills ON skills.id_skill = experience_skills.id_skill
+         JOIN skill_group ON skill_group.id_skill_group = skills.skill_id_group
          WHERE experience_skills.id_job IN ($placeholders)
-         ORDER BY skills.skill_name ASC"
+         ORDER BY skill_group.order_group ASC, skills.skill_name ASC"
     );
     $req->execute($job_ids);
 
     $map = [];
     while ($row = $req->fetchObject()) {
-        $map[$row->id_job][] = $row->skill_name;
+        $map[$row->id_job][$row->name_group][] = $row->skill_name;
     }
     return $map;
 }
@@ -184,13 +190,102 @@ function get_educations($profile_id = null){
 // retomber sur le défaut si la clé est absente (première install).
 function get_site_colors(){
     global $db;
-    $defaults = ['color_accent' => '#FF0077', 'color_dark' => '#313131', 'color_bg' => '#151515'];
-    $req = $db->query("SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('color_accent', 'color_dark', 'color_bg')");
+    $defaults = [
+        'color_accent' => '#FF0077',
+        'color_accent_hover' => '#cc005f',
+        'color_dark' => '#313131',
+        'color_bg' => '#151515',
+        'color_bg_light' => '#ebebeb',
+        'color_muted' => '#888888',
+        'color_light' => '#FFFFFF',
+        'color_border' => '#d8d8d8',
+    ];
+    $req = $db->query("SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('" . implode("','", array_keys($defaults)) . "')");
     $colors = $defaults;
     while ($row = $req->fetchObject()) {
         $colors[$row->setting_key] = $row->setting_value;
     }
     return $colors;
+}
+
+// Réglages SEO (bo > SEO), même mécanisme clé/valeur que get_site_colors().
+// Templates disponibles = sous-dossiers de templates/ contenant un
+// view.php (pas une liste en dur -> un nouveau dossier déposé devient
+// automatiquement sélectionnable dans le bo sans migration).
+function get_available_templates(){
+    $dir = __DIR__ . '/templates';
+    $slugs = [];
+    foreach (scandir($dir) ?: [] as $entry) {
+        if ($entry[0] === '.') {
+            continue;
+        }
+        if (is_file("$dir/$entry/view.php")) {
+            $slugs[] = $entry;
+        }
+    }
+    sort($slugs);
+    return $slugs;
+}
+
+// Template actif : ?template_preview=X pour prévisualiser n'importe quel
+// template sans changer le réglage global (lien pratique depuis le bo,
+// sans danger à exposer publiquement -> ne change rien pour un visiteur
+// qui ne connaît pas ce paramètre), sinon le réglage bo > Templates.
+function resolve_active_template(){
+    $available = get_available_templates();
+
+    if (!empty($_GET['template_preview']) && in_array($_GET['template_preview'], $available, true)) {
+        return $_GET['template_preview'];
+    }
+
+    global $db;
+    $req = $db->prepare("SELECT setting_value FROM site_settings WHERE setting_key = 'active_template'");
+    $req->execute();
+    $active = $req->fetchColumn();
+
+    if ($active && in_array($active, $available, true)) {
+        return $active;
+    }
+    return $available[0] ?? 'kards';
+}
+
+function get_seo_settings(){
+    global $db;
+    $defaults = [
+        'seo_meta_description' => '',
+        'seo_og_image' => '',
+        'seo_twitter_handle' => '',
+        'seo_google_verification' => '',
+        'seo_robots_index' => '1',
+    ];
+    $req = $db->query("SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('" . implode("','", array_keys($defaults)) . "')");
+    $seo = $defaults;
+    while ($row = $req->fetchObject()) {
+        $seo[$row->setting_key] = $row->setting_value;
+    }
+    return $seo;
+}
+
+// Sitemap XML dynamique (accueil + un <url> par projet publié). Pas de
+// route nginx dédiée nécessaire : intercepté dans index.php via
+// $_SERVER['REQUEST_URI'] avant le routing normal (même mécanisme de
+// fallback que le reste du site, voir try_files dans nginx/conf.d).
+function generate_sitemap_xml(){
+    global $db;
+
+    $urls = [CV_BASE_URL . '/'];
+    $req = $db->query("SELECT slug FROM projects ORDER BY sort_order ASC");
+    while ($row = $req->fetchObject()) {
+        $urls[] = CV_BASE_URL . '/article.php?slug=' . urlencode($row->slug);
+    }
+
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+    foreach ($urls as $url) {
+        $xml .= '  <url><loc>' . htmlspecialchars($url, ENT_XML1) . '</loc></url>' . "\n";
+    }
+    $xml .= '</urlset>';
+    return $xml;
 }
 
 function get_profile(){
@@ -246,9 +341,12 @@ function get_projects($profile_id = null){
     return $results;
 }
 
+// show_in_switcher = 0 pour les profils générés par le Job Board (bo) :
+// restent exportables via ?profile=slug (resolve_cv_profile() ci-dessous,
+// inchangé) mais ne doivent pas polluer ce sélecteur public.
 function get_enabled_cv_profiles(){
     global $db;
-    return $db->query("SELECT * FROM cv_profiles WHERE enabled = 1 ORDER BY sort_order ASC, id_profile ASC;")->fetchAll(PDO::FETCH_OBJ);
+    return $db->query("SELECT * FROM cv_profiles WHERE enabled = 1 AND show_in_switcher = 1 ORDER BY sort_order ASC, id_profile ASC;")->fetchAll(PDO::FETCH_OBJ);
 }
 
 // Convertit un slug d'URL (?profile=devops) en objet profil, uniquement
@@ -370,6 +468,66 @@ function enforce_ip_block_or_403(){
     }
 }
 
+function autoblock_ip($ip, $reason){
+    global $db;
+    $req = $db->prepare("INSERT IGNORE INTO blocked_ips (ip, reason) VALUES (:ip, :reason)");
+    $req->execute(['ip' => $ip, 'reason' => $reason]);
+}
+
+// Chemins qui n'existent nulle part sur ce site (WordPress, panels admin
+// génériques, fichiers sensibles...) -> un seul hit suffit à bloquer,
+// quasiment aucun risque de faux positif puisqu'aucune route réelle de
+// l'app ne peut matcher ces motifs.
+function get_suspicious_path_signatures(){
+    return [
+        'wp-login', 'wp-admin', 'wp-content', 'wp-includes', 'wp-json', 'wp-config',
+        'xmlrpc.php',
+        '.env', '.git/', '.svn/', '.aws/', '.ssh/', 'id_rsa',
+        'phpmyadmin', 'pma/', 'adminer',
+        '/config.php', '/configuration.php', 'docker-compose.yml',
+        'eval-stdin.php', 'shell.php', 'cmd.php',
+        '/vendor/phpunit', '/laravel', '/telescope', '/actuator',
+    ];
+}
+
+function path_matches_suspicious_signature($path){
+    $path_lower = strtolower($path);
+    foreach (get_suspicious_path_signatures() as $signature) {
+        if (str_contains($path_lower, $signature)) {
+            return $signature;
+        }
+    }
+    return null;
+}
+
+// Blocage auto : soit un chemin qui matche une signature de scan connue
+// (immédiat, 1 requête), soit un volume anormal de requêtes sur une
+// fenêtre courte (scan par force brute de chemins qui n'auraient pas de
+// signature reconnue). Un visiteur normal, même pressé, ne génère jamais
+// 20 lignes dans `visits` en 2 minutes (log_visit() ne journalise qu'une
+// fois par session côté navigateur -> ce compteur ne grimpe vite que pour
+// un client sans cookie, typique des scanners).
+function maybe_autoblock_ip($ip, $path){
+    global $db;
+
+    if (is_ip_blocked($ip)) {
+        return;
+    }
+
+    $signature = path_matches_suspicious_signature($path);
+    if ($signature !== null) {
+        autoblock_ip($ip, "Auto : chemin suspect ($signature)");
+        return;
+    }
+
+    $req = $db->prepare("SELECT COUNT(*) FROM visits WHERE ip = :ip AND visited_at >= NOW() - INTERVAL 2 MINUTE");
+    $req->execute(['ip' => $ip]);
+    $recent = (int) $req->fetchColumn();
+    if ($recent >= 20) {
+        autoblock_ip($ip, "Auto : $recent requêtes en 2 minutes");
+    }
+}
+
 // [country, country_code] ou [null, null] si IP privée / échec / timeout.
 function resolve_country($ip){
     if (is_private_ip($ip)) {
@@ -415,6 +573,11 @@ function log_visit($path){
     ]);
 
     $_SESSION['visit_id'] = (int) $db->lastInsertId();
+
+    // Après coup : ne doit jamais retarder/casser le rendu de la page pour
+    // le visiteur courant (déjà servi normalement), seule sa PROCHAINE
+    // requête sera redirigée si elle déclenche un blocage.
+    maybe_autoblock_ip($ip, $path);
 }
 
 // A appeler en toute fin de script, idéalement après fastcgi_finish_request()

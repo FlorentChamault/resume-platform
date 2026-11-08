@@ -18,6 +18,12 @@ if (!defined('CV_BASE_URL')) {
     define('CV_BASE_URL', rtrim(getenv('CV_BASE_URL') ?: 'https://cv.example.com', '/'));
 }
 
+// URL publique du bo lui-même (utilisée par le bookmarklet du Job Board,
+// qui doit pointer vers quick_add_job.php quel que soit le déploiement).
+if (!defined('BO_BASE_URL')) {
+    define('BO_BASE_URL', rtrim(getenv('BO_BASE_URL') ?: 'https://bo.example.com', '/'));
+}
+
 try{
 	$db = new PDO('mysql:host='.$dbhost.';dbname='.$dbname,$dbuser,$dbpass,array(PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8mb4', PDO::ATTR_ERRMODE => PDO::ERRMODE_WARNING));
 }catch(PDOexception $e){

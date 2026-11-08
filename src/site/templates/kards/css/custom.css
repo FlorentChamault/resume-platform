@@ -5,14 +5,26 @@
 
 /* Couleurs personnalisables depuis le bo (Apparence > Couleurs) : valeurs
    par défaut = couleurs d'origine du thème. main.css et custom.css ont été
-   passés en var(--x, valeur-d-origine) partout où #FF0077/#313131/#151515
-   étaient codés en dur -> le fallback préserve exactement le rendu actuel
-   tant que rien n'est personnalisé. header.php surcharge ces variables
-   avec les valeurs enregistrées en base (voir get_site_colors()). */
+   passés en var(--x, valeur-d-origine) partout où ces couleurs étaient
+   codées en dur -> le fallback préserve exactement le rendu actuel tant
+   que rien n'est personnalisé. header.php surcharge ces variables avec
+   les valeurs enregistrées en base (voir get_site_colors()).
+   Palette à 8 rôles plutôt que les ~35 valeurs littérales du thème : les
+   couleurs de composants secondaires (alertes, placeholder...) restent
+   fixes, seule l'identité visuelle globale est exposée. Certaines valeurs
+   d'origine légèrement différentes (#888888/#999/#666, #FFFFFF/#fff...)
+   partagent désormais une même variable -> reste identique par défaut
+   (chaque occurrence garde son propre fallback), mais converge vers une
+   seule teinte si on personnalise ce rôle. */
 :root {
 	--accent-color: #FF0077;
+	--accent-hover-color: #cc005f;
 	--dark-color: #313131;
 	--bg-color: #151515;
+	--bg-light-color: #ebebeb;
+	--muted-color: #888888;
+	--light-color: #FFFFFF;
+	--border-color: #d8d8d8;
 }
 
 /* Photo + intro (#about) : le thème d'origine positionne l'image en
@@ -78,15 +90,34 @@
    traitement gris foncé que .about-content .info-list malgré la
    ressemblance de mise en page. Les compétences restent triées par niveau
    décroissant côté requête, sans afficher de chiffre. */
+/* Grille en colonnes flottées à hauteur fixe (.row/.col-four du thème) ->
+   avec des catégories dont le contenu varie beaucoup (certaines n'ont
+   qu'une poignée de skills à plat, d'autres 3-4 sous-catégories), les
+   cartes de hauteurs très inégales cassaient l'alignement en escalier.
+   Remplacé par des colonnes façon "masonry" (column-count) : chaque carte
+   s'empile dans la colonne la plus courte au lieu d'un quadrillage rigide
+   -> reste net quel que soit le nombre de sous-catégories. */
 .skill-groups {
-	margin-top: 2rem;
+	width: 94%;
+	max-width: 1140px;
+	margin: 2rem auto 0;
+	column-count: 3;
+	column-gap: 4rem;
 }
 .skill-group {
+	break-inside: avoid;
+	-webkit-column-break-inside: avoid;
 	margin-bottom: 2.8rem;
+}
+@media only screen and (max-width: 900px) {
+	.skill-groups { column-count: 2; }
+}
+@media only screen and (max-width: 600px) {
+	.skill-groups { column-count: 1; }
 }
 .skill-group h5 {
 	font-family: "poppins-bold", sans-serif;
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 	text-transform: uppercase;
 	letter-spacing: .2rem;
 	font-size: 1.5rem;
@@ -130,10 +161,86 @@
    à la place du bleu d'origine. Classes propres (changelog-*), aucun
    conflit avec les anciennes .timeline-wrap/.timeline-header du thème
    (main.css, #resume) qui ne sont plus utilisées par ce markup. */
+/* Filtres + recherche du Changelog : sobres, dans la même palette que le
+   reste (accent au survol/actif), pour rester discrets au-dessus d'une
+   section déjà dense. */
+#changelog-controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1.6rem;
+	margin-top: 3rem;
+	padding: 0 1rem;
+}
+.changelog-filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .8rem;
+}
+.changelog-filter {
+	background: none;
+	border: 2px solid var(--border-color, #d8d8d8);
+	border-radius: 3px;
+	padding: .6rem 1.4rem;
+	font-family: "poppins-bold", sans-serif;
+	font-size: 1.2rem;
+	text-transform: uppercase;
+	letter-spacing: .05rem;
+	color: var(--dark-color, #313131);
+	cursor: pointer;
+	transition: all 0.2s ease-in-out;
+}
+.changelog-filter:hover {
+	border-color: var(--accent-color, #FF0077);
+	color: var(--accent-color, #FF0077);
+}
+.changelog-filter.active {
+	background: var(--dark-color, #313131);
+	border-color: var(--dark-color, #313131);
+	color: var(--light-color, #FFFFFF);
+}
+.changelog-search {
+	border: 2px solid var(--border-color, #d8d8d8);
+	border-radius: 3px;
+	padding: .8rem 1.4rem;
+	font-size: 1.4rem;
+	min-width: 260px;
+	flex: 1;
+	max-width: 360px;
+	background: var(--light-color, #FFFFFF);
+	color: var(--dark-color, #313131);
+}
+.changelog-search:focus {
+	outline: none;
+	border-color: var(--accent-color, #FF0077);
+}
+.changelog-empty {
+	text-align: center;
+	color: var(--muted-color, #888888);
+	margin-top: 3rem;
+}
+#changelog-more {
+	display: block;
+	margin: 1rem auto 0;
+}
+@media only screen and (max-width: 600px) {
+	#changelog-controls {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.changelog-search {
+		max-width: none;
+	}
+}
+
 #changelog-timeline {
 	position: relative;
 	margin-top: 3rem;
 	padding: 0 1rem;
+}
+.changelog-item.is-hidden {
+	display: none;
 }
 #changelog-timeline::before {
 	content: "";
@@ -156,7 +263,7 @@
 }
 .changelog-ico {
 	background: var(--dark-color, #313131);
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 	width: 4.6rem;
 	height: 4.6rem;
 	line-height: 4.6rem;
@@ -170,7 +277,7 @@
 }
 .changelog-box {
 	width: 44%;
-	background: #FFFFFF;
+	background: var(--light-color, #FFFFFF);
 	padding: 2rem;
 	box-shadow: 0 3px 0 rgba(0, 0, 0, 0.1);
 	border-radius: 5px;
@@ -208,13 +315,13 @@
 }
 .changelog-ribbon {
 	background: var(--dark-color, #313131);
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 	margin: -2rem -2rem 0;
 	padding: 1.4rem 2rem;
 	border-radius: 5px 5px 0 0;
 }
 .changelog-ribbon h4 {
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 	font-size: 1.7rem;
 	margin: .2rem 0;
 }
@@ -226,13 +333,13 @@
 }
 .changelog-company {
 	font-family: "poppins-regular", sans-serif;
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 	font-size: 1.3rem;
 	margin: 0 0 .4rem;
 }
 .changelog-dates {
 	font-family: "poppins-regular", sans-serif;
-	color: #cccccc;
+	color: var(--muted-color, #cccccc);
 	font-size: 1.3rem;
 	margin: 0;
 }
@@ -240,7 +347,7 @@
 	padding-top: 1.5rem;
 }
 .changelog-details p {
-	color: #666;
+	color: var(--muted-color, #666);
 	font-size: 1.5rem;
 }
 @media only screen and (max-width: 768px) {
@@ -270,13 +377,35 @@
 /* Skills taguées par poste (#resume), sous la liste d'achievements —
    même traitement discret que .skill-list (#skill) : label gras, valeur
    en gris, pas de boîte/tag. */
+/* Stack groupée par catégorie (#resume), triée du plus technique au
+   moins technique via skill_group.order_group (voir get_experience_skills()) ;
+   une ligne compacte par catégorie plutôt qu'un seul gros bloc de texte à
+   plat, pour rester lisible sans occuper trop de place dans une carte
+   déjà dense. */
 .timeline-skills {
 	margin-top: 1.2rem;
 	font-size: 1.4rem;
-	color: #888888;
 }
-.timeline-skills strong {
+.timeline-skills-label {
+	display: block;
+	font-family: "poppins-bold", sans-serif;
 	color: var(--dark-color, #313131);
+	text-transform: uppercase;
+	letter-spacing: .1rem;
+	font-size: 1.1rem;
+	margin-bottom: .4rem;
+}
+.timeline-skills-group {
+	color: var(--muted-color, #888888);
+	line-height: 1.5;
+	margin: 0 0 .2rem;
+}
+.timeline-skills-group:last-child {
+	margin-bottom: 0;
+}
+.timeline-skills-group span {
+	color: var(--dark-color, #313131);
+	font-weight: 600;
 }
 
 /* .timeline-bullets vit désormais dans .changelog-details (plus dans
@@ -286,7 +415,7 @@
 	margin: 10px 0 0;
 	padding-left: 18px;
 	list-style: disc;
-	color: #666;
+	color: var(--muted-color, #666);
 	font-size: 1.5rem;
 	line-height: inherit;
 }
@@ -330,7 +459,7 @@
 	text-transform: uppercase;
 	letter-spacing: 1px;
 }
-#article .article-meta { color: #999; margin-top: -10px; }
+#article .article-meta { color: var(--muted-color, #999); margin-top: -10px; }
 #article .article-cover {
 	width: 100%;
 	border-radius: 4px;
@@ -340,7 +469,7 @@
 	max-width: 760px;
 	font-size: 17px;
 	line-height: 1.8em;
-	color: #666;
+	color: var(--muted-color, #666);
 }
 
 /* Modal détail projet (#portfolio), ouvert via Magnific Popup (déjà chargé
@@ -352,7 +481,7 @@
 	max-width: 720px;
 	margin: 40px auto;
 	padding: 3.6rem;
-	background: #FFFFFF;
+	background: var(--light-color, #FFFFFF);
 	border-radius: 6px;
 	text-align: left;
 }
@@ -362,7 +491,7 @@
 	right: 2rem;
 	font-size: 2.4rem;
 	line-height: 1;
-	color: #999;
+	color: var(--muted-color, #999);
 }
 .project-modal-close:hover {
 	color: var(--accent-color, #FF0077);
@@ -380,7 +509,7 @@
 	margin-bottom: .4rem;
 }
 .project-modal-meta {
-	color: #999;
+	color: var(--muted-color, #999);
 	font-size: 1.4rem;
 	margin-bottom: 2rem;
 }
@@ -405,7 +534,7 @@
 .markdown-rendered {
 	font-size: 1.6rem;
 	line-height: 1.8em;
-	color: #666;
+	color: var(--muted-color, #666);
 }
 .markdown-rendered h1, .markdown-rendered h2, .markdown-rendered h3,
 .markdown-rendered h4, .markdown-rendered h5, .markdown-rendered h6 {
@@ -439,7 +568,7 @@
 	border-left: 3px solid var(--accent-color, #FF0077);
 	margin: 0 0 1.6rem;
 	padding-left: 1.6rem;
-	color: #888;
+	color: var(--muted-color, #888);
 }
 .markdown-rendered img { max-width: 100%; border-radius: 4px; }
 
@@ -461,7 +590,7 @@
 	line-height: inherit;
 }
 .top-bar .brand h1 a {
-	color: #FFFFFF;
+	color: var(--light-color, #FFFFFF);
 	font-weight: bold;
 }
 
@@ -473,7 +602,7 @@
 	right: 20px;
 	z-index: 601;
 	background: rgba(255, 255, 255, 0.08);
-	color: #fff;
+	color: var(--light-color, #fff);
 	border: 1px solid rgba(255, 255, 255, 0.25);
 	border-radius: 3px;
 	padding: 6px 10px;
@@ -483,6 +612,59 @@
 }
 .cv-profile-select option {
 	color: #333;
+}
+
+/* Photo de fond personnalisée (bo > Profile > hero_photo) : le "contain"
+   testé ici affichait la photo entière mais, vérifié avec Playwright,
+   devenait un mince filet quasi invisible sur mobile (bandeau étroit/haut,
+   ratio très différent d'une photo large) -> revenu à "cover" comme le
+   thème d'origine, qui reste correct sur desktop ET mobile pour une photo
+   cadrée normalement. position "center center" (thème d'origine : "center
+   bottom") pour mieux cadrer un sujet ni positionné en haut ni en bas. */
+#intro.has-hero-photo {
+	background-size: cover;
+	background-position: center center;
+	/* main.css met #intro en "height:100%" (se comporte comme 100vh, suit
+	   la hauteur de la fenetre) + min-height:720px comme simple plancher.
+	   Sur une fenetre desktop haute (non maximisee, ecran non-16:9...), le
+	   bandeau devient bien plus haut que large par rapport a la photo (16:9
+	   fixe) -> "cover" rogne alors ENORMEMENT la largeur pour compenser,
+	   zoom horizontal severe meme si le zoom vertical/mobile est correct
+	   (confirme : correct sur mobile, "ultra zoome" sur desktop). Hauteur
+	   figee a min-height (720/660/600px selon les breakpoints de main.css)
+	   plutot que de suivre la fenetre -> le bandeau ne s'agrandit jamais,
+	   mais ne se resserre plus jamais non plus au point de rogner la
+	   photo au-dela du raisonnable. */
+	height: auto;
+}
+/* .intro-overlay (main.css) est un scrim noir a 85% d'opacite, regle pour
+   la photo sombre livree avec le theme -> sur une photo perso (souvent
+   plus claire), a 85% elle devenait quasi invisible ("disparue"). On
+   l'allege nettement pour une photo perso, et on compense par une ombre
+   portee sur le texte pour rester lisible quel que soit le contenu/la
+   luminosite de la photo. */
+#intro.has-hero-photo .intro-overlay {
+	opacity: .45;
+}
+#intro.has-hero-photo .intro-content h5,
+#intro.has-hero-photo .intro-content h1,
+#intro.has-hero-photo .intro-position {
+	text-shadow: 0 2px 16px rgba(0, 0, 0, .9), 0 1px 4px rgba(0, 0, 0, .9);
+}
+/* main.css met #intro en "background-attachment: fixed" (effet parallax
+   au scroll). Bug connu de Safari/WebKit (iOS ET iPadOS, y compris iPad
+   Pro en paysage a 1024-1366px de large -> largement au-dessus d'un seuil
+   "mobile" classique type max-width:768px) : avec "fixed", il cadre le
+   fond par rapport a la hauteur totale de la PAGE au lieu de l'ecran
+   visible, ce qui zoome enormement l'image tout en la laissant visible.
+   Plutot que de deviner tous les seuils de largeur des tablettes, on
+   desactive simplement l'effet parallax des qu'une photo perso est
+   active, sur tous les ecrans -> aucun risque de retomber sur ce bug
+   WebKit, quelle que soit la taille de l'appareil. Le theme garde son
+   parallax d'origine sur le fond par defaut (images/intro-bg.jpg, testee
+   avec ce comportement par l'auteur du theme). */
+#intro.has-hero-photo {
+	background-attachment: scroll;
 }
 /* Reste en haut à droite sur mobile aussi : #go-top (bouton retour en
    haut du template Kards) occupe tout le coin bas-droit sur cette

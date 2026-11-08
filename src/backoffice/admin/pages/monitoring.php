@@ -110,6 +110,7 @@ $login_attempts = get_recent_login_attempts(100);
                     <h6 class="m-0 font-weight-bold text-primary">Visites récentes</h6>
                 </div>
                 <div class="card-body">
+                    <div class="table-responsive">
                     <table class="table table-sm">
                         <thead>
                             <tr>
@@ -151,6 +152,7 @@ $login_attempts = get_recent_login_attempts(100);
                             <?php endforeach; ?>
                         </tbody>
                     </table>
+                    </div>
                 </div>
             </div>
         </div>
@@ -172,7 +174,12 @@ $login_attempts = get_recent_login_attempts(100);
                         <?php endif; ?>
                         <?php foreach ($blocked_ips as $b): ?>
                         <li class="d-flex justify-content-between align-items-center border-bottom py-2" data-ip-row="<?= htmlspecialchars($b->ip) ?>">
-                            <span><?= htmlspecialchars($b->ip) ?></span>
+                            <span>
+                                <?= htmlspecialchars($b->ip) ?>
+                                <?php if (!empty($b->reason)): ?>
+                                <br><span class="text-muted small"><?= htmlspecialchars($b->reason) ?></span>
+                                <?php endif; ?>
+                            </span>
                             <button type="button" class="btn btn-outline-secondary btn-sm unblock-ip-btn" data-ip="<?= htmlspecialchars($b->ip) ?>">Débloquer</button>
                         </li>
                         <?php endforeach; ?>
@@ -241,6 +248,7 @@ $login_attempts = get_recent_login_attempts(100);
                     <h6 class="m-0 font-weight-bold text-primary">Tentatives récentes</h6>
                 </div>
                 <div class="card-body">
+                    <div class="table-responsive">
                     <table class="table table-sm">
                         <thead>
                             <tr>
@@ -272,6 +280,7 @@ $login_attempts = get_recent_login_attempts(100);
                             <?php endforeach; ?>
                         </tbody>
                     </table>
+                    </div>
                 </div>
             </div>
         </div>

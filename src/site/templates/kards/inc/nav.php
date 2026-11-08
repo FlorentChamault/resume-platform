@@ -22,7 +22,7 @@
 					</ul>
 				</nav>
 
-				<?php if (!empty($cv_profiles)): ?>
+				<?php if (count($cv_profiles) > 1): ?>
 				<select id="cv-profile-select" class="cv-profile-select" onchange="if(this.value){location.href='/?profile='+this.value;}else{location.href='/';}">
 					<option value="">Vue complète</option>
 					<?php foreach ($cv_profiles as $p): ?>

@@ -1,4 +1,33 @@
 <?php
+
+// Admin actuellement connecté (session déjà vérifiée par admin/index.php
+// avant d'atteindre le routing de page) -> pas de garde supplémentaire ici.
+// Chargé sur toutes les pages : utilisé par le dropdown du topbar en plus
+// de la page "Mon compte".
+function get_current_admin()
+{
+    global $db;
+    $req = $db->prepare("SELECT id_admin, name, email FROM admin WHERE id_admin = :id");
+    $req->execute(['id' => $_SESSION['admin_id']]);
+    return $req->fetch(PDO::FETCH_OBJ);
+}
+
+// Chargé sur toutes les pages : utilisé par le badge "Messages" du menu
+// latéral en plus de la page views_messages elle-même.
+function get_unread_message_count()
+{
+    global $db;
+    return (int) $db->query("SELECT COUNT(*) FROM contact_messages WHERE is_read = 0")->fetchColumn();
+}
+
+// Chargé sur toutes les pages : utilisé par le badge "Job Board" du menu
+// latéral (candidatures à lancer, même idiome que le badge Messages).
+function get_jobs_to_apply_count()
+{
+    global $db;
+    return (int) $db->query("SELECT COUNT(*) FROM job_postings WHERE status = 'to_apply'")->fetchColumn();
+}
+
 function get_experiences(){
 
 global $db;
@@ -98,6 +127,24 @@ function slugify($text){
 function get_all_cv_profiles(){
 	global $db;
 	return $db->query("SELECT * FROM cv_profiles ORDER BY sort_order ASC, id_profile ASC;")->fetchAll(PDO::FETCH_OBJ);
+}
+
+// Chargé sur toutes les pages : utilisé par views_cv_profiles.func.php ET
+// views_job_board.func.php (profils générés pour une candidature).
+function unique_cv_profile_slug($name, $ignore_id = null)
+{
+	global $db;
+	$base = slugify($name);
+	$slug = $base;
+	$i = 2;
+	$req = $db->prepare("SELECT COUNT(*) FROM cv_profiles WHERE slug = :slug AND id_profile != :ignore_id");
+	while (true) {
+		$req->execute(['slug' => $slug, 'ignore_id' => $ignore_id ?? 0]);
+		if ((int) $req->fetchColumn() === 0) {
+			return $slug;
+		}
+		$slug = $base . '-' . $i++;
+	}
 }
 
 function get_item_profile_ids($item_type, $item_id){
