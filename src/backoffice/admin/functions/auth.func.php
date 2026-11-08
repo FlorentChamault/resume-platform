@@ -35,15 +35,15 @@ function verify_admin($email, $password)
     return (int) $admin['id_admin'];
 }
 
-// Caddy tourne en amont (reverse proxy natif sur l'hôte) : REMOTE_ADDR
+// Si TRUST_PROXY=true, un reverse proxy tourne en amont : REMOTE_ADDR
 // n'est jamais le vrai visiteur -> on lit X-Forwarded-For, comme côté
-// cv.example.com. Caddy AJOUTE l'IP réelle en dernière position (il
+// cv.example.com. Le proxy AJOUTE l'IP réelle en dernière position (il
 // ne remplace pas un en-tête déjà présent) -> il faut lire le DERNIER
 // maillon, pas le premier (sinon un client peut usurper l'IP loggée en
 // envoyant lui-même un X-Forwarded-For).
 function get_client_ip()
 {
-    $forwarded = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '';
+    $forwarded = filter_var(getenv('TRUST_PROXY'), FILTER_VALIDATE_BOOLEAN) ? ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? '') : '';
     if ($forwarded) {
         $parts = explode(',', $forwarded);
         $ip = trim(end($parts));

@@ -1,8 +1,8 @@
 <?php
 
-// Répertoire d'upload : sur le disque du docroot cv.example.com,
+// Répertoire d'upload : sur le disque du docroot du site public,
 // servi statiquement par nginx (le conteneur php monte les deux docroots).
-define('PROJECTS_UPLOAD_DIR', __DIR__ . '/../../../cv.example.com/uploads/projects/');
+define('PROJECTS_UPLOAD_DIR', __DIR__ . '/../../../site/uploads/projects/');
 
 function unique_project_slug($title, $ignore_id = null)
 {

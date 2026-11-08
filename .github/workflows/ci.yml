@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+      - name: PHP syntax
+        run: find src bin -name '*.php' -not -path '*/vendor/*' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+      - name: Shell scripts
+        run: shellcheck install.sh scripts/package.sh
+
+  smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install from sources
+        env:
+          NONINTERACTIVE: "1"
+          BUILD: "1"
+          ADMIN_EMAIL: ci@example.com
+        run: ./install.sh
+      - name: Check both sites respond
+        run: |
+          curl -fsS -o /dev/null -H 'Host: cv.localhost' http://127.0.0.1:8085/
+          curl -fsS -o /dev/null -H 'Host: bo.localhost' http://127.0.0.1:8085/
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs

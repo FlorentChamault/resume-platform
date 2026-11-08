@@ -1,8 +1,8 @@
 <?php
 
 // Même emplacement/convention que PROJECTS_UPLOAD_DIR (write_projects.func.php) :
-// écrit directement dans le docroot cv.example.com, servi statiquement par nginx.
-define('PROFILE_UPLOAD_DIR', __DIR__ . '/../../../cv.example.com/uploads/profile/');
+// écrit directement dans le docroot du site public, servi statiquement par nginx.
+define('PROFILE_UPLOAD_DIR', __DIR__ . '/../../../site/uploads/profile/');
 
 // Filet de sécurité serveur derrière le redimensionnement JS (views_profile.php) :
 // si JS est désactivé ou échoue, un fichier trop lourd/trop grand passe

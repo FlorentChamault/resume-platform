@@ -24,7 +24,7 @@ $default_title = ($profile->full_name ?? 'Your Name') . ' — CV';
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="seo_twitter_handle">Compte Twitter/X</label>
-                            <input class="form-control" id="seo_twitter_handle" name="seo_twitter_handle" type="text" value="<?= htmlspecialchars($seo['seo_twitter_handle']) ?>" placeholder="@your-account">
+                            <input class="form-control" id="seo_twitter_handle" name="seo_twitter_handle" type="text" value="<?= htmlspecialchars($seo['seo_twitter_handle']) ?>" placeholder="@yourhandle">
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="seo_google_verification">Balise de vérification Google Search Console</label>

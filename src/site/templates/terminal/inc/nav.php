@@ -1,6 +1,6 @@
 <header id="header">
 	<div class="term-tabbar">
-		<a class="term-brand" href="#hero1"><span class="term-prompt">$</span> jane@cv<span class="term-cursor"></span></a>
+		<a class="term-brand" href="#hero1"><span class="term-prompt">$</span> visitor@cv<span class="term-cursor"></span></a>
 
 		<button type="button" class="term-nav-toggle" aria-label="Menu">☰</button>
 

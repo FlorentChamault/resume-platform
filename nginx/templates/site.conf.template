@@ -1,13 +1,17 @@
 server {
-    listen 80;
-    server_name cv.example.com;
+    listen 80 default_server;
+    server_name ${SITE_DOMAIN};
     root /var/www/site;
     index index.php index.html;
 
     client_max_body_size 64M;
 
-    access_log /var/log/nginx/cv.example.com.access.log;
-    error_log  /var/log/nginx/cv.example.com.error.log;
+    access_log /var/log/nginx/access.log;
+    error_log  /var/log/nginx/error.log;
+
+    # Never execute uploads, never expose dependency metadata.
+    location ~* ^/uploads/.*\.(php|phtml|phar)$ { deny all; }
+    location ~ ^/(vendor/|composer\.(json|lock)) { deny all; }
 
     location /.well-known/ {
         allow all;

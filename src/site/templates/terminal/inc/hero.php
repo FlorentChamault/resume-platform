@@ -5,7 +5,7 @@
 				<span class="term-dot red"></span>
 				<span class="term-dot yellow"></span>
 				<span class="term-dot green"></span>
-				<span class="term-titlebar-title">jane@cv: ~</span>
+				<span class="term-titlebar-title">visitor@cv: ~</span>
 			</div>
 			<div class="term-body">
 				<img class="hero-photo" src="<?= htmlspecialchars($profile->photo ?: '/templates/terminal/images/profile-pic.jpg') ?>" alt="<?= htmlspecialchars($profile->full_name ?? '') ?>">

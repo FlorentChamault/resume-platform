@@ -1,29 +1,38 @@
+name: resume-platform
+
 services:
   nginx:
-    image: nginx:1.27-alpine
+    image: ${IMAGE_PREFIX:-ghcr.io/flochams/resume-platform}-nginx:${VERSION:-latest}
+    build:
+      context: .
+      target: nginx
     ports:
-      - "127.0.0.1:8085:80"
+      - "${HTTP_BIND:-127.0.0.1:8085}:80"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-cv.localhost}
+      BO_DOMAIN: ${BO_DOMAIN:-bo.localhost}
     volumes:
-      - ./src/backoffice:/var/www/backoffice:ro
-      - ./src/site:/var/www/site:ro
-      - ./nginx/conf.d:/etc/nginx/conf.d:ro
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-    networks:
-      - default
+      - uploads:/var/www/site/uploads:ro
     depends_on:
       - php
     restart: unless-stopped
 
   php:
-    build: ./php
-    volumes:
-      - ./src/backoffice:/var/www/backoffice
-      - ./src/site:/var/www/site
+    image: ${IMAGE_PREFIX:-ghcr.io/flochams/resume-platform}-php:${VERSION:-latest}
+    build:
+      context: .
+      target: php
     environment:
-      DB_HOST: ${DB_HOST}
-      DB_NAME: ${DB_NAME}
-      DB_USER: ${DB_USER}
-      DB_PASS: ${DB_PASS}
+      DB_HOST: db
+      DB_NAME: ${MYSQL_DATABASE}
+      DB_USER: ${MYSQL_USER}
+      DB_PASS: ${MYSQL_PASSWORD}
+      CV_BASE_URL: ${CV_BASE_URL:-http://cv.localhost:8085}
+      BO_BASE_URL: ${BO_BASE_URL:-http://bo.localhost:8085}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      TZ: ${TZ:-UTC}
+    volumes:
+      - uploads:/var/www/site/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -43,11 +52,9 @@ services:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
       timeout: 5s
-      retries: 10
+      retries: 20
     restart: unless-stopped
 
 volumes:
   db_data:
-
-networks:
-  default:
+  uploads:

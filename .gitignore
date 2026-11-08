@@ -1,3 +1,10 @@
-archived/
 .env
+dist/
+archived/
 src/site/vendor/
+src/site/uploads/
+*.log
+*.sql.gz
+.DS_Store
+.idea/
+.vscode/

@@ -418,16 +418,16 @@ function get_competencies(){
 // Monitoring / tracking des visites
 // ============================================================
 
-// Caddy tourne en amont (reverse proxy) : REMOTE_ADDR est toujours l'IP
+// Si TRUST_PROXY=true, un reverse proxy tourne en amont : REMOTE_ADDR est toujours l'IP
 // locale du proxy, jamais celle du vrai visiteur -> il faut lire
-// X-Forwarded-For (posé par défaut par le reverse_proxy de Caddy).
-// Caddy AJOUTE l'IP réelle en dernière position de la liste (il ne
+// X-Forwarded-For (posé par défaut par le reverse_proxy).
+// Le proxy AJOUTE l'IP réelle en dernière position de la liste (il ne
 // remplace pas un X-Forwarded-For déjà présent) -> c'est le DERNIER
 // maillon qu'il faut lire, pas le premier : un visiteur peut envoyer son
 // propre "X-Forwarded-For: 1.2.3.4" pour usurper n'importe quelle IP si on
 // se fie au premier élément (contournement du blocage, pollution des logs).
 function get_client_ip(){
-    $forwarded = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '';
+    $forwarded = filter_var(getenv('TRUST_PROXY'), FILTER_VALIDATE_BOOLEAN) ? ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? '') : '';
     if ($forwarded) {
         $parts = explode(',', $forwarded);
         $ip = trim(end($parts));

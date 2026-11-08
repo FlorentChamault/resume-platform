@@ -1,0 +1,18 @@
+# Development override: mounts the sources so edits show up without a rebuild.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+services:
+  nginx:
+    volumes:
+      - ./src/backoffice:/var/www/backoffice:ro
+      - ./src/site:/var/www/site:ro
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - uploads:/var/www/site/uploads:ro
+
+  php:
+    volumes:
+      - ./src/backoffice:/var/www/backoffice
+      - ./src/site:/var/www/site
+      - ./bin:/var/www/bin:ro
+      # Keeps the Composer dependencies installed in the image.
+      - /var/www/site/vendor
+      - uploads:/var/www/site/uploads
