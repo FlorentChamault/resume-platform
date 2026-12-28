@@ -1,90 +1,36 @@
 <?php
-$selected_id = isset($_GET['id']) ? (int) $_GET['id'] : null;
-$selected_message = $selected_id ? get_contact_message($selected_id) : null;
-if ($selected_message && !$selected_message->is_read) {
-    mark_message_read($selected_id);
-    $selected_message->is_read = 1;
+if (!defined('BO_ENTRY')) { http_response_code(404); exit; }
+
+$messages = get_contact_messages();
+// Pas de premier message ouvert d'office : il serait marqué comme lu sans
+// avoir été lu.
+$message = pick_item($messages, 'id_message', false);
+
+$rows = [];
+foreach ($messages as $m) {
+    $is_new = !$m->is_read && $m !== $message;
+    $rows[] = [
+        'id' => (int) $m->id_message, 'title' => $m->name, 'sub' => $m->subject ?: '(sans objet)',
+        'right' => $is_new ? 'Nouveau' : '', 'class' => 'nv', 'right2' => fr_date($m->created_at),
+    ];
 }
-?>
+list_pane('views_messages', $rows, $message ? (int) $message->id_message : null, ['empty' => 'Aucun message reçu pour le moment.']);
 
-<?php if ($selected_message): ?>
-<div class="col-xl-8 col-lg-10">
-    <a href="index.php?page=views_messages" class="d-inline-block mb-3">&larr; Retour à la liste</a>
-    <div class="card shadow mb-4">
-        <div class="card-header py-3 d-flex justify-content-between align-items-center">
-            <h6 class="m-0 font-weight-bold text-primary"><?= htmlspecialchars($selected_message->subject ?: '(sans objet)') ?></h6>
-            <span class="text-muted small"><?= htmlspecialchars($selected_message->created_at) ?></span>
-        </div>
-        <div class="card-body">
-            <p class="mb-1"><strong>De :</strong> <?= htmlspecialchars($selected_message->name) ?> &lt;<?= htmlspecialchars($selected_message->email) ?>&gt;</p>
-            <?php if (!empty($selected_message->ip)): ?>
-            <p class="mb-3 text-muted small">IP : <?= htmlspecialchars($selected_message->ip) ?></p>
-            <?php endif; ?>
-            <hr>
-            <p style="white-space: pre-wrap;"><?= htmlspecialchars($selected_message->message) ?></p>
-            <hr>
-            <a class="btn btn-primary" href="mailto:<?= htmlspecialchars($selected_message->email) ?>?subject=<?= urlencode('Re: ' . ($selected_message->subject ?: 'votre message')) ?>">
-                <i class="fas fa-reply"></i> Répondre par email
-            </a>
-            <form method="post" class="d-inline" onsubmit="return confirm('Supprimer ce message ?');">
-                <input type="hidden" name="id_message" value="<?= $selected_message->id_message ?>">
-                <button type="submit" name="delete_message" class="btn btn-outline-danger">
-                    <i class="fas fa-trash"></i> Supprimer
-                </button>
-            </form>
-        </div>
-    </div>
+if ($message):
+    if (!$message->is_read) {
+        mark_message_read($message->id_message);
+    }
+    $subject = $message->subject ?: '(sans objet)';
+    detail_open($subject, "$message->name, $message->email. Reçu le " . fr_date($message->created_at, true) . '.', 'views_messages');
+    ?>
+<p class="texte"><?= e($message->message) ?></p>
+<div class="act haut">
+<a class="p" href="mailto:<?= e(rawurlencode($message->email)) ?>?subject=<?= e(rawurlencode('Re: ' . $message->subject)) ?>">Répondre par e-mail</a>
+<button class="d" form="suppr">Supprimer</button>
 </div>
-
-<?php else: ?>
-<div class="col-xl-10 col-lg-12">
-    <div class="card shadow mb-4">
-        <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Messages reçus</h6>
-        </div>
-        <div class="card-body">
-            <?php $messages = get_contact_messages(); ?>
-            <?php if (empty($messages)): ?>
-            <p class="text-muted mb-0">Aucun message reçu pour le moment.</p>
-            <?php else: ?>
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-                    <thead>
-                        <tr>
-                            <th></th>
-                            <th>De</th>
-                            <th>Objet</th>
-                            <th>Reçu le</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($messages as $msg): ?>
-                        <tr class="<?= $msg->is_read ? '' : 'fw-bold' ?>">
-                            <td><?php if (!$msg->is_read): ?><span class="badge bg-danger">Nouveau</span><?php endif; ?></td>
-                            <td>
-                                <a href="index.php?page=views_messages&amp;id=<?= $msg->id_message ?>">
-                                    <?= htmlspecialchars($msg->name) ?>
-                                </a>
-                                <div class="text-muted small fw-normal"><?= htmlspecialchars($msg->email) ?></div>
-                            </td>
-                            <td><a href="index.php?page=views_messages&amp;id=<?= $msg->id_message ?>"><?= htmlspecialchars($msg->subject ?: '(sans objet)') ?></a></td>
-                            <td class="fw-normal"><?= htmlspecialchars($msg->created_at) ?></td>
-                            <td>
-                                <form method="post" onsubmit="return confirm('Supprimer ce message ?');">
-                                    <input type="hidden" name="id_message" value="<?= $msg->id_message ?>">
-                                    <button type="submit" name="delete_message" class="btn btn-sm btn-outline-danger">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-            <?php endif; ?>
-        </div>
-    </div>
-</div>
-<?php endif; ?>
+    <?php
+    delete_form(['type' => 'message', 'id' => $message->id_message, 'question' => "Supprimer le message de $message->name ?"]);
+    detail_close();
+else:
+    detail_empty('views_messages', $messages ? 'Choisis un message dans la liste.' : 'Les messages du formulaire de contact arrivent ici.');
+endif;

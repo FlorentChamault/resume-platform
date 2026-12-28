@@ -1,38 +1,68 @@
 <?php
+if (!defined('BO_ENTRY')) { http_response_code(404); exit; }
 
-// unique_cv_profile_slug() vit dans main.func.php (chargé sur toutes les
-// pages, réutilisée par views_job_board.func.php pour les profils générés) ->
-// pas redéfinie ici.
+// Éléments qu'une version peut contenir : type dans profile_items =>
+// [titre du groupe, [identifiant => libellé]].
+function get_cv_profile_choices()
+{
+    $choices = ['experience' => ['Expériences', []], 'education' => ['Formations', []], 'skill' => ['Compétences', []], 'project' => ['Projets', []]];
+    foreach (get_experiences() as $x) {
+        $choices['experience'][1][$x->id_job] = $x->job_title . ', ' . $x->company_name;
+    }
+    foreach (get_educations() as $x) {
+        $choices['education'][1][$x->id_class] = $x->class_title;
+    }
+    foreach (get_skills_by_group() as $x) {
+        $choices['skill'][1][$x->id_skill] = $x->skill_name;
+    }
+    foreach (get_projects() as $x) {
+        $choices['project'][1][$x->id_project] = $x->title;
+    }
+    return $choices;
+}
+
+// Identifiants contenus dans une version, par type.
+function get_cv_profile_items($id_profile)
+{
+    $items = [];
+    foreach (fetch_objects("SELECT item_type, item_id FROM profile_items WHERE profile_id = :id", ['id' => $id_profile]) as $row) {
+        $items[$row->item_type][] = (int) $row->item_id;
+    }
+    return $items;
+}
+
+function sync_cv_profile_items($id_profile)
+{
+    global $db;
+    $db->prepare("DELETE FROM profile_items WHERE profile_id = :id")->execute(['id' => $id_profile]);
+    $ins = $db->prepare("INSERT INTO profile_items (profile_id, item_type, item_id) VALUES (:profile_id, :item_type, :item_id)");
+    foreach (get_cv_profile_choices() as $type => [, $options]) {
+        foreach (post_ids("items_$type") as $item_id) {
+            if (isset($options[$item_id])) {
+                $ins->execute(['profile_id' => $id_profile, 'item_type' => $type, 'item_id' => $item_id]);
+            }
+        }
+    }
+}
 
 if (isset($_POST['save_cv_profile'])) {
-    $id_profile = !empty($_POST['id_profile']) ? (int) $_POST['id_profile'] : null;
-    $name = trim($_POST['name'] ?? '');
-    $enabled = isset($_POST['enabled']) ? 1 : 0;
-    $sort_order = (int) ($_POST['sort_order'] ?? 0);
+    $id_profile = (int) post('id_profile') ?: null;
+    $name = post('name');
 
-    $errors = [];
-    if (empty($name)) {
-        $errors[] = 'Le nom est obligatoire.';
-    }
-
-    if (empty($errors)) {
-        global $db;
-        $slug = unique_cv_profile_slug($name, $id_profile);
-        $p = ['name' => $name, 'slug' => $slug, 'enabled' => $enabled, 'sort_order' => $sort_order];
-
-        if ($id_profile) {
-            $p['id_profile'] = $id_profile;
-            $sql = "UPDATE cv_profiles SET name = :name, slug = :slug, enabled = :enabled, sort_order = :sort_order WHERE id_profile = :id_profile";
-        } else {
-            $sql = "INSERT INTO cv_profiles (name, slug, enabled, sort_order) VALUES (:name, :slug, :enabled, :sort_order)";
+    if ($name === '') {
+        form_failed('Le nom est obligatoire.');
+    } elseif (can_save('cv_profiles', 'id_profile', $id_profile)) {
+        $id = save_row('cv_profiles', 'id_profile', $id_profile, [
+            'name' => $name,
+            'slug' => unique_cv_profile_slug($name, $id_profile),
+            'enabled' => isset($_POST['enabled']) ? 1 : 0,
+            'sort_order' => (int) post('sort_order'),
+        ]);
+        // Le contenu n'est remplacé que si le formulaire l'affichait.
+        if (isset($_POST['has_items'])) {
+            sync_cv_profile_items($id);
         }
-        $req = $db->prepare($sql);
-        $req->execute($p);
-
-        flash('success', $id_profile ? 'Profil mis à jour.' : 'Profil ajouté.');
-        header('Location: index.php?page=views_cv_profiles');
-        exit;
-    } else {
-        flash('error', implode(' ', $errors));
+        flash('success', $id_profile ? 'Version enregistrée.' : 'Version ajoutée.');
+        redirect_to('views_cv_profiles', ['id' => $id]);
     }
 }

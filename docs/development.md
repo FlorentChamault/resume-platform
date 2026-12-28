@@ -18,9 +18,13 @@ nginx/               nginx configuration and vhost templates
 php/php.ini          PHP settings
 scripts/package.sh   Builds the release bundle
 src/backoffice/admin/
-  pages/             One view per screen, plus form partials (_*.php)
+  index.php          Entry point: login, routing, one transaction per form
+  search.php         Search across all content (Ctrl K)
+  quick_add_job.php  Target of the job board bookmarklet
+  body/              Page header, menu and footer
+  pages/             One view per screen
   functions/         Save logic per screen (views_*.func.php) and shared helpers
-  ajax/              Endpoints called with fetch()
+  assets/            The interface's own CSS, JavaScript and fonts
 src/site/
   index.php          Entry point, renders the active template
   functions.php      Database reads for the public site
@@ -30,7 +34,17 @@ src/site/
 
 ## Back-office routing
 
-Routing follows the file system. `index.php?page=views_experience` includes `pages/views_experience.php`, preceded by `functions/views_experience.func.php` if it exists, which handles form submissions. To add a screen, create those two files with the same stem and add a link in `body/dashboard.views.php`.
+Screens are declared in the `SCREENS` constant of `functions/screens.func.php`, which drives the menu, the routing and the search. `index.php?page=views_experience` loads `functions/views_experience.func.php`, which handles form submissions, then `pages/views_experience.php`. A page that is not declared returns a 404.
+
+To add a screen, add a line to `SCREENS`, create `pages/<key>.php` and, if it saves anything, `functions/<key>.func.php`. Start both files with the `BO_ENTRY` check found in the others, so they cannot be run directly.
+
+Form handling follows three rules:
+
+- Every form submission runs in a database transaction, committed by `redirect_to()`. Always end a successful save with it, otherwise nothing is saved.
+- When a value is refused, call `form_failed()` with the message to display. The form comes back with what the user typed.
+- Submissions coming from another site are refused, based on the `Origin` header.
+
+The interface has no build step and no JavaScript dependency.
 
 ## Database
 
@@ -57,7 +71,7 @@ Each schema change is a new numbered file in `db/init/`. Files only run on an em
 2. Keep assets inside that folder, including a `css/` folder and a `favicon.png`.
 3. Include a license file if the design comes from elsewhere, and add it to `THIRD_PARTY_NOTICES.md`.
 
-The back office detects the new folder automatically. To show a custom label, add it to `$template_labels` in `pages/views_templates.php`.
+The back office detects the new folder automatically and uses its name as the label.
 
 In Kards, treat the original theme files `base.css`, `main.css` and `vendor.css` as read-only, and put changes in `custom.css`.
 

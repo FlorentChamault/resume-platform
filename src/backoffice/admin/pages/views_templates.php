@@ -1,47 +1,22 @@
 <?php
-$available_templates = get_available_templates_bo();
-$active_template = get_active_template();
+if (!defined('BO_ENTRY')) { http_response_code(404); exit; }
 
-$template_labels = [
-    'kards' => 'Kards',
-    'freemo' => 'Freemo',
-    'terminal' => 'Terminal',
-];
-?>
-<div class="col-xl-12 col-lg-12">
-    <div class="card shadow mb-4">
-        <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Templates</h6>
-        </div>
-        <div class="card-body">
-            <p class="text-muted">Choisissez le design affiché sur le front (<?= htmlspecialchars(CV_BASE_URL) ?>). Le changement est immédiat pour tous les visiteurs.</p>
-            <div class="row">
-                <?php foreach ($available_templates as $slug): ?>
-                <div class="col-lg-4 col-md-6 mb-4">
-                    <div class="card h-100 <?= $slug === $active_template ? 'border-primary' : '' ?>">
-                        <div class="card-body d-flex flex-column">
-                            <h5 class="card-title">
-                                <?= htmlspecialchars($template_labels[$slug] ?? ucfirst($slug)) ?>
-                                <?php if ($slug === $active_template): ?>
-                                <span class="badge bg-primary">Actif</span>
-                                <?php endif; ?>
-                            </h5>
-                            <div class="mt-auto pt-3">
-                                <a class="btn btn-outline-secondary btn-sm" href="<?= htmlspecialchars(CV_BASE_URL) ?>/?template_preview=<?= urlencode($slug) ?>" target="_blank" rel="noopener">
-                                    <i class="fas fa-eye"></i> Prévisualiser
-                                </a>
-                                <?php if ($slug !== $active_template): ?>
-                                <form method="post" class="d-inline">
-                                    <input type="hidden" name="template" value="<?= htmlspecialchars($slug) ?>">
-                                    <button type="submit" class="btn btn-primary btn-sm" name="set_active_template">Définir comme actif</button>
-                                </form>
-                                <?php endif; ?>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <?php endforeach; ?>
-            </div>
-        </div>
-    </div>
+$active = get_active_template();
+detail_open('Modèle du site', 'Le changement est immédiat pour tous les visiteurs.');
+echo '<div class="mods">';
+foreach (get_available_templates_bo() as $slug):
+    $preview = cv_url('/', ['template_preview' => $slug, 'admin_preview' => 1]);
+    ?>
+<div<?= $slug === $active ? ' class="on"' : '' ?>>
+<div class="vue"><iframe src="<?= e($preview) ?>" title="Modèle <?= e(ucfirst($slug)) ?>" loading="lazy" tabindex="-1"></iframe></div>
+<h2><?= e(ucfirst($slug)) ?></h2>
+<div class="act">
+<?php if ($slug === $active): ?><span>En ligne</span><?php else: ?>
+<form method="post"><input type="hidden" name="template" value="<?= e($slug) ?>"><button class="p" name="set_active_template" value="1">Utiliser ce modèle</button></form>
+<?php endif; ?>
+<a class="s" href="<?= e($preview) ?>" target="_blank" rel="noopener">Prévisualiser</a>
 </div>
+</div>
+<?php endforeach;
+echo '</div>';
+detail_close();

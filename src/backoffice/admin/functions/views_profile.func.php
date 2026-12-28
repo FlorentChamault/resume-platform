@@ -1,6 +1,7 @@
 <?php
+if (!defined('BO_ENTRY')) { http_response_code(404); exit; }
 
-// Même emplacement/convention que PROJECTS_UPLOAD_DIR (write_projects.func.php) :
+// Même emplacement/convention que PROJECTS_UPLOAD_DIR (views_projects.func.php) :
 // écrit directement dans le docroot du site public, servi statiquement par nginx.
 define('PROFILE_UPLOAD_DIR', __DIR__ . '/../../../site/uploads/profile/');
 
@@ -55,93 +56,50 @@ function save_uploaded_image($field, $maxDim = 1000)
     imagedestroy($src);
 
     $filename = bin2hex(random_bytes(8)) . '.jpg';
-    imagejpeg($dst, PROFILE_UPLOAD_DIR . $filename, 85);
+    $written = imagejpeg($dst, PROFILE_UPLOAD_DIR . $filename, 85);
     imagedestroy($dst);
 
-    return 'uploads/profile/' . $filename;
+    return $written ? 'uploads/profile/' . $filename : null;
 }
 
-function save_uploaded_profile_photo()
-{
-    return save_uploaded_image('photo', 1000);
-}
-
-// Photo de fond du hero (Kards/Freemo) : image large -> pas de recadrage
-// carré côté client, dimension max plus généreuse qu'une photo de profil.
-function save_uploaded_hero_photo()
-{
-    return save_uploaded_image('hero_photo', 1920);
-}
+const PROFILE_FIELDS = [
+    'full_name', 'title', 'title2', 'title3', 'introduction', 'p_description', 'news',
+    'email', 'phone', 'social_network1', 'social_network2', 'social_network3',
+];
 
 if (isset($_POST['update_profile'])) {
+    $values = [];
+    foreach (PROFILE_FIELDS as $name) {
+        $values[$name] = post($name);
+    }
+    $values['born_date'] = post('born_date') ?: null;
 
-    $full_name = trim($_POST['full_name'] ?? '');
-    $title = trim($_POST['title'] ?? '');
-    $title2 = trim($_POST['title2'] ?? '');
-    $title3 = trim($_POST['title3'] ?? '');
-    $born_date = !empty($_POST['born_date']) ? $_POST['born_date'] : null;
-    $introduction = trim($_POST['introduction'] ?? '');
-    $p_description = trim($_POST['p_description'] ?? '');
-    $news = trim($_POST['news'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $phone = trim($_POST['phone'] ?? '');
-    $social_network1 = trim($_POST['social_network1'] ?? '');
-    $social_network2 = trim($_POST['social_network2'] ?? '');
-    $social_network3 = trim($_POST['social_network3'] ?? '');
-
-    if (empty($full_name)) {
-        flash('error', 'Le nom complet est obligatoire.');
+    if ($values['full_name'] === '') {
+        form_failed('Le nom complet est obligatoire.');
+    } elseif ($problem = upload_problem('photo', 'Photo de profil') ?? upload_problem('hero_photo', 'Photo de fond')) {
+        form_failed($problem);
     } else {
-        $photo = save_uploaded_profile_photo();
-        $hero_photo = save_uploaded_hero_photo();
-        // Case "Retirer la photo" cochée et aucun nouvel upload -> remet à
-        // NULL (retombe sur le fond par défaut de chaque template).
-        if ($hero_photo === null && !empty($_POST['remove_hero_photo'])) {
-            $hero_photo = '';
+        // Image large pour le fond (Kards et Freemo), plus petite pour le portrait.
+        // Sans nouvel envoi, l'image en place ne change pas.
+        foreach (['photo' => 1000, 'hero_photo' => 1920] as $field => $max_dim) {
+            if (has_upload($field)) {
+                $path = save_uploaded_image($field, $max_dim);
+                if ($path === null) {
+                    form_failed("L'image n'a pas pu être traitée : rien n'a été enregistré.");
+                    return;
+                }
+                $values[$field] = $path;
+            }
         }
-        update_profile($full_name, $title, $title2, $title3, $born_date, $introduction, $p_description, $news, $email, $phone, $social_network1, $social_network2, $social_network3, $photo, $hero_photo);
-        flash('success', 'Profil mis à jour.');
+        // « Retirer la photo » : NULL, le modèle reprend son fond par défaut.
+        if (!isset($values['hero_photo']) && isset($_POST['remove_hero_photo'])) {
+            $values['hero_photo'] = null;
+        }
+        // Pas de clé primaire sur `profile`, et une seule ligne y vit : créée
+        // au premier enregistrement, mise à jour ensuite.
+        $assignments = implode(', ', array_map(fn($c) => "$c = :$c", array_keys($values)));
+        $db->prepare((get_profile() ? 'UPDATE' : 'INSERT INTO') . " profile SET $assignments")->execute($values);
+        flash('success', 'Profil enregistré.');
+        redirect_to('views_profile');
     }
-    header('Location: index.php?page=views_profile');
-    exit;
-}
-
-function update_profile($full_name, $title, $title2, $title3, $born_date, $introduction, $p_description, $news, $email, $phone, $social_network1, $social_network2, $social_network3, $photo = null, $hero_photo = null)
-{
-    global $db;
-    $p = [
-        'full_name' => $full_name,
-        'title' => $title,
-        'title2' => $title2,
-        'title3' => $title3,
-        'born_date' => $born_date,
-        'introduction' => $introduction,
-        'p_description' => $p_description,
-        'news' => $news,
-        'email' => $email,
-        'phone' => $phone,
-        'social_network1' => $social_network1,
-        'social_network2' => $social_network2,
-        'social_network3' => $social_network3,
-    ];
-
-    // Pas de clé primaire sur `profile` et une seule ligne y vit jamais ->
-    // UPDATE inconditionnel plutôt qu'un WHERE full_name qui casserait
-    // silencieusement si on renomme justement ce champ.
-    // photo/hero_photo : null = inchangé (pas de nouvel upload), '' = retiré
-    // explicitement (case "Retirer"), sinon nouveau chemin uploadé.
-    $sql = "UPDATE profile SET full_name = :full_name, title = :title, title2 = :title2, title3 = :title3,
-            born_date = :born_date, introduction = :introduction, p_description = :p_description,
-            news = :news, email = :email, phone = :phone, social_network1 = :social_network1,
-            social_network2 = :social_network2, social_network3 = :social_network3"
-            . ($photo !== null ? ', photo = :photo' : '')
-            . ($hero_photo !== null ? ', hero_photo = :hero_photo' : '');
-    if ($photo !== null) {
-        $p['photo'] = $photo;
-    }
-    if ($hero_photo !== null) {
-        $p['hero_photo'] = $hero_photo === '' ? null : $hero_photo;
-    }
-    $req = $db->prepare($sql);
-    $req->execute($p);
 }
