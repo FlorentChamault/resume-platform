@@ -1,5 +1,21 @@
 <?php
 
+// Témoin vérifié par functions/*.func.php : nginx sert tout admin/, ces
+// fichiers étaient donc exécutables par URL, sans passer par le login.
+define('BO_ENTRY', true);
+
+// Les erreurs vont dans les logs du conteneur, jamais dans la page.
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+error_reporting(E_ALL);
+
+// Un reverse proxy peut terminer le TLS en amont -> on lit X-Forwarded-Proto.
+session_set_cookie_params([
+    'path' => '/',
+    'httponly' => true,
+    'samesite' => 'Lax',
+    'secure' => ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https' || !empty($_SERVER['HTTPS']),
+]);
 session_start();
 
 // Pas de vraies valeurs de prod en dur ici : ces fallbacks ne servent que
@@ -25,7 +41,9 @@ if (!defined('BO_BASE_URL')) {
 }
 
 try{
-	$db = new PDO('mysql:host='.$dbhost.';dbname='.$dbname,$dbuser,$dbpass,array(PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8mb4', PDO::ATTR_ERRMODE => PDO::ERRMODE_WARNING));
-}catch(PDOexception $e){
+	$db = new PDO('mysql:host='.$dbhost.';dbname='.$dbname,$dbuser,$dbpass,array(PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8mb4', PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION));
+}catch(PDOException $e){
+	error_log('BO, connexion à la base : ' . $e->getMessage());
+	http_response_code(503);
 	die("An error occurred when connecting to the database");
 }

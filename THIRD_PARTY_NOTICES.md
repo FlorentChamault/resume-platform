@@ -13,17 +13,13 @@ Both templates were modified for this project: they now render content from the 
 
 ## Back-office libraries
 
-Located in `src/backoffice/vendor/` and `src/backoffice/admin/assets/`.
+Located in `src/backoffice/admin/assets/`.
 
-| Component | License |
-|---|---|
-| Bootstrap | MIT |
-| SB Admin 2 (Start Bootstrap) | MIT |
-| Font Awesome Free | Icons CC BY 4.0, fonts SIL OFL 1.1, code MIT |
-| jQuery | MIT |
-| jQuery Easing | BSD |
-| Chart.js | MIT |
-| DataTables | MIT |
+| Component | License | Location |
+|---|---|---|
+| Sofia Sans | SIL OFL 1.1 | `fonts/` (see `OFL.txt`) |
+| Font Awesome 4.2 | Font SIL OFL 1.1, CSS MIT | `vendor/fa4/` |
+| CV Pagella, derived from TeX Gyre Pagella 2.501 (GUST e-foundry), converted to TrueType, reduced to Latin characters and renamed | GUST Font License | `fonts/cv/` (see `GUST-FONT-LICENSE.txt`) |
 
 ## PHP dependencies
 

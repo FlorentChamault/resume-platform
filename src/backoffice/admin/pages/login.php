@@ -1,49 +1,25 @@
+<?php if (!defined('BO_ENTRY')) { http_response_code(404); exit; } ?>
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="fr">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>BO CV - Login</title>
-
-    <link href="../vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
-    <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700" rel="stylesheet">
-    <link href="assets/css/sb-admin-2.css" rel="stylesheet">
-    <link href="assets/css/bootstrap.min.css" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Connexion | ResumePlatform</title>
+<link rel="icon" href="assets/img/symbole.png">
+<link rel="stylesheet" href="assets/css/bo.css?v=<?= filemtime('assets/css/bo.css') ?>">
 </head>
-
-<body class="bg-gradient-primary">
-
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-xl-5 col-lg-6 col-md-8">
-                <div class="card o-hidden border-0 shadow-lg my-5">
-                    <div class="card-body p-5">
-                        <div class="text-center">
-                            <h1 class="h4 text-gray-900 mb-4">BO CV Admin</h1>
-                        </div>
-                        <?php if (!empty($login_error)): ?>
-                        <div class="alert alert-danger"><?= htmlspecialchars($login_error) ?></div>
-                        <?php endif; ?>
-                        <form class="user" method="post">
-                            <div class="form-group">
-                                <input type="email" name="email" class="form-control form-control-user"
-                                    placeholder="Adresse email" required autofocus>
-                            </div>
-                            <div class="form-group">
-                                <input type="password" name="password" class="form-control form-control-user"
-                                    placeholder="Mot de passe" required>
-                            </div>
-                            <button type="submit" class="btn btn-primary btn-user btn-block">Se connecter</button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script src="../vendor/jquery/jquery.min.js"></script>
-    <script src="assets/js/bootstrap.bundle.min.js"></script>
+<body class="entree">
+<main>
+<div class="marque"><img src="assets/img/symbole.png" alt="" width="56" height="56">ResumePlatform</div>
+<h1>Connexion</h1>
+<?php if ($login_error): ?><p class="err" role="alert"><?= e($login_error) ?></p><?php endif; ?>
+<form method="post" class="f">
+<input type="hidden" name="login" value="1">
+<div class="t"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="username" required autofocus value="<?= e(post('email')) ?>"></div>
+<div class="t"><label for="password">Mot de passe</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+<div class="t"><button class="p">Se connecter</button></div>
+</form>
+</main>
 </body>
-
 </html>

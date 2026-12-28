@@ -1,126 +1,71 @@
 <?php
+if (!defined('BO_ENTRY')) { http_response_code(404); exit; }
+
 $groups = get_groups_skills();
-$skills_by_group = get_skills_by_group();
-$all_profiles = get_all_cv_profiles();
+$skills = get_skills_by_group();
+$is_new = isset($_GET['new']);
+$group_id = $_GET['group'] ?? null;
+$item = $is_new || $group_id !== null ? null : pick_item($skills, 'id_skill');
 
-$skills_per_group = [];
-foreach ($skills_by_group as $skill) {
-    $skills_per_group[$skill->skill_id_group][] = $skill;
+$by_group = [];
+foreach ($skills as $x) {
+    $by_group[$x->skill_id_group][] = ['id' => (int) $x->id_skill, 'title' => $x->skill_name, 'sub' => $x->subcategory, 'right' => $x->skill_level . ' %'];
 }
-$next_order = 1;
+$rows = [];
 foreach ($groups as $g) {
-    $next_order = max($next_order, $g->order_group + 1);
+    $group_rows = $by_group[$g->id_skill_group] ?? [];
+    $rows[] = ['heading' => $g->name_group, 'edit' => url_to('views_skill_new', ['group' => $g->id_skill_group]), 'empty' => $group_rows ? '' : 'Aucune compétence.'];
+    $rows = array_merge($rows, $group_rows);
 }
-$all_subcategories = array_values(array_unique(array_filter(array_map(fn($s) => $s->subcategory, $skills_by_group))));
-sort($all_subcategories);
-?>
-<datalist id="subcategory-options">
-    <?php foreach ($all_subcategories as $sub): ?>
-    <option value="<?= htmlspecialchars($sub) ?>">
-    <?php endforeach; ?>
-</datalist>
-<div class="col-xl-12 col-lg-12">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="m-0">Skills</h4>
-        <div>
-            <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addSkillGroup">+ Catégorie</button>
-            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addSkill">+ Skill</button>
-        </div>
-    </div>
+list_pane('views_skill_new', $rows, $item ? (int) $item->id_skill : null, [
+    'add' => $groups ? url_to('views_skill_new', ['new' => 1]) : null,
+    'filters' => '<a href="' . e(url_to('views_skill_new', ['group' => 'new'])) . '">Ajouter une catégorie</a>',
+    'empty' => 'Aucune catégorie pour le moment.',
+]);
 
-    <?php foreach ($groups as $group): ?>
-    <div class="card shadow mb-4" id="skill_group_<?= $group->id_skill_group ?>">
-        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-            <h6 class="m-0 font-weight-bold text-primary"><?= htmlspecialchars($group->name_group) ?></h6>
-            <div>
-                <button type="button" class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#editSkillGroup<?= $group->id_skill_group ?>">Renommer</button>
-                <button type="button" class="btn btn-sm btn-outline-danger delete_skill_group" data-id="<?= $group->id_skill_group ?>">Supprimer</button>
-            </div>
-        </div>
-        <div class="card-body">
-            <?php $group_skills = $skills_per_group[$group->id_skill_group] ?? []; ?>
-            <?php if (empty($group_skills)): ?>
-            <p class="text-muted mb-0">Aucun skill dans cette catégorie.</p>
-            <?php else: ?>
-            <?php
-                // Sous-catégorie optionnelle (skills.subcategory, texte libre) :
-                // celles sans sous-catégorie d'abord, à plat, puis un bloc par
-                // sous-catégorie utilisée dans cette catégorie.
-                $flat = array_filter($group_skills, fn($s) => empty($s->subcategory));
-                $subgroups = [];
-                foreach ($group_skills as $s) {
-                    if (!empty($s->subcategory)) {
-                        $subgroups[$s->subcategory][] = $s;
-                    }
-                }
-            ?>
-            <?php foreach ($flat as $skill): ?>
-            <?php include '_skill_row.php'; ?>
-            <?php endforeach; ?>
-            <?php foreach ($subgroups as $subcategory => $sub_skills): ?>
-            <div class="skill-subcategory-label text-muted small text-uppercase fw-bold mt-3 mb-1"><?= htmlspecialchars($subcategory) ?></div>
-            <?php foreach ($sub_skills as $skill): ?>
-            <?php include '_skill_row.php'; ?>
-            <?php endforeach; ?>
-            <?php endforeach; ?>
-            <?php endif; ?>
-        </div>
-    </div>
-    <?php endforeach; ?>
-</div>
-
-<?php
-$group = null;
-$modal_id = 'addSkillGroup';
-include '_skill_group_form.php';
-
-foreach ($groups as $g) {
-    $group = $g;
-    $modal_id = 'editSkillGroup' . $g->id_skill_group;
-    include '_skill_group_form.php';
-}
-
-$item = null;
-$modal_id = 'addSkill';
-include '_skill_form.php';
-
-foreach ($skills_by_group as $skill) {
-    $item = $skill;
-    $modal_id = 'editSkill' . $skill->id_skill;
-    include '_skill_form.php';
-}
-?>
-
-<script>
-document.addEventListener('input', function (e) {
-    if (e.target.classList.contains('skill-level-range')) {
-        e.target.closest('.modal-body').querySelector('.skill-level-value').textContent = e.target.value;
+// Catégorie
+if ($group_id !== null):
+    $group = null;
+    foreach ($groups as $g) {
+        if ((string) $g->id_skill_group === $group_id) { $group = $g; }
     }
-});
-document.querySelectorAll('.delete_skill').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-        if (!confirm('Supprimer cette compétence ?')) return;
-        var id = btn.dataset.id;
-        fetch('ajax/delete_skill_new.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: 'id=' + encodeURIComponent(id)
-        }).then(function (res) {
-            if (res.ok) document.getElementById('skill_' + id).remove();
-        });
-    });
-});
-document.querySelectorAll('.delete_skill_group').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-        if (!confirm('Supprimer cette catégorie ET tous les skills qu\'elle contient ?')) return;
-        var id = btn.dataset.id;
-        fetch('ajax/delete_skill_group.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: 'id=' + encodeURIComponent(id)
-        }).then(function (res) {
-            if (res.ok) document.getElementById('skill_group_' + id).remove();
-        });
-    });
-});
-</script>
+    if (!$group && $group_id !== 'new') {
+        detail_open('Compétences', "Cette catégorie n'existe plus.", 'views_skill_new');
+        detail_close();
+        return;
+    }
+    $count = $group ? count($by_group[$group->id_skill_group] ?? []) : 0;
+    detail_open($group->name_group ?? 'Ajouter une catégorie', '', 'views_skill_new');
+    form_open('save_skill_group', $group ? ['id_skill_group' => $group->id_skill_group] : []);
+    field('Nom', 'name_group', $group->name_group ?? '', ['required' => true, 'max' => 255]);
+    field("Ordre d'affichage", 'order_group', $group->order_group ?? ($groups ? max(array_column($groups, 'order_group')) + 1 : 1), ['type' => 'number']);
+    form_close($group ? 'Enregistrer' : 'Ajouter', url_to('views_skill_new'), $group ? [
+        'type' => 'skill_group', 'id' => $group->id_skill_group, 'question' => "Supprimer « $group->name_group » ?",
+        'detail' => ($count > 1 ? "Ses $count compétences seront supprimées aussi." : ($count ? 'Sa compétence sera supprimée aussi.' : 'Cette catégorie est vide.'))
+            . ($count ? ($count > 1 ? ' Elles sortent' : ' Elle sort') . ' aussi du CV de base ; les CV ciblés déjà préparés ne changent pas.' : ''),
+    ] : null);
+    detail_close();
+    return;
+endif;
+
+if (!$item && !$is_new) {
+    detail_empty('views_skill_new', $groups ? 'Ajoute ta première compétence.' : 'Commence par ajouter une catégorie.');
+    return;
+}
+
+// Compétence
+detail_open($item->skill_name ?? 'Ajouter une compétence', '', 'views_skill_new');
+form_open('save_skill', $item ? ['id_skill' => $item->id_skill] : []);
+field('Nom', 'skill_name', $item->skill_name ?? '', ['required' => true, 'max' => 255]);
+select_field('Catégorie', 'skill_id_group', $item->skill_id_group ?? '', array_column($groups, 'name_group', 'id_skill_group'));
+field('Sous-catégorie', 'subcategory', $item->subcategory ?? '', ['max' => 255, 'placeholder' => 'Cloud', 'attrs' => 'list="sous-categories"']);
+$level = old('skill_level', $item->skill_level ?? 50);
+?>
+<div><label for="skill_level">Niveau : <output for="skill_level"><?= e($level) ?></output> %</label><input id="skill_level" name="skill_level" type="range" min="0" max="100" value="<?= e($level) ?>"></div>
+<datalist id="sous-categories"><?php foreach (array_unique(array_filter(array_column($skills, 'subcategory'))) as $s): ?><option value="<?= e($s) ?>"></option><?php endforeach; ?></datalist>
+<?php
+cv_profiles_field('skill', $item->id_skill ?? null);
+form_close($item ? 'Enregistrer' : 'Ajouter', $item ? null : url_to('views_skill_new'),
+    $item ? ['type' => 'skill', 'id' => $item->id_skill, 'question' => "Supprimer « $item->skill_name » ?",
+        'detail' => 'Elle sort aussi de la ligne Compétences du CV de base. Les CV ciblés déjà préparés gardent la leur.'] : null);
+detail_close();

@@ -1,7 +1,5 @@
 <?php
-
-// get_current_admin() vit dans main.func.php (chargé sur toutes les pages,
-// utilisé aussi par le dropdown du topbar) -> pas redéfini ici.
+if (!defined('BO_ENTRY')) { http_response_code(404); exit; }
 
 // Même logique bcrypt/legacy SHA1 que verify_admin() (auth.func.php),
 // dupliquée volontairement plutôt qu'appelée par email : ici on vérifie
@@ -22,46 +20,34 @@ function verify_admin_password($id_admin, $password)
 }
 
 if (isset($_POST['update_account'])) {
-    $admin = get_current_admin();
-    $name = trim($_POST['name'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $current_password = $_POST['current_password_account'] ?? '';
+    $name = post('name');
+    $email = post('email');
 
-    if (empty($name) || empty($email)) {
-        flash('error', 'Le nom et l\'email sont obligatoires.');
+    if ($name === '' || $email === '') {
+        form_failed("Le nom et l'e-mail sont obligatoires.");
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        flash('error', 'Adresse email invalide.');
-    } elseif (!verify_admin_password($admin->id_admin, $current_password)) {
-        flash('error', 'Mot de passe actuel incorrect.');
+        form_failed('Adresse e-mail invalide.');
+    } elseif (!verify_admin_password($_SESSION['admin_id'], (string) ($_POST['current_password_account'] ?? ''))) {
+        form_failed('Mot de passe actuel incorrect.');
     } else {
-        global $db;
-        $req = $db->prepare("UPDATE admin SET name = :name, email = :email WHERE id_admin = :id");
-        $req->execute(['name' => $name, 'email' => $email, 'id' => $admin->id_admin]);
-        flash('success', 'Informations du compte mises à jour.');
+        save_row('admin', 'id_admin', $_SESSION['admin_id'], ['name' => $name, 'email' => $email]);
+        flash('success', 'Compte enregistré.');
+        redirect_to('views_account');
     }
-    header('Location: index.php?page=views_account');
-    exit;
 }
 
 if (isset($_POST['update_password'])) {
-    $admin = get_current_admin();
-    $current_password = $_POST['current_password'] ?? '';
-    $new_password = $_POST['new_password'] ?? '';
-    $confirm_password = $_POST['confirm_password'] ?? '';
+    $new_password = (string) ($_POST['new_password'] ?? '');
 
-    if (!verify_admin_password($admin->id_admin, $current_password)) {
-        flash('error', 'Mot de passe actuel incorrect.');
+    if (!verify_admin_password($_SESSION['admin_id'], (string) ($_POST['current_password'] ?? ''))) {
+        form_failed('Mot de passe actuel incorrect.');
     } elseif (strlen($new_password) < 8) {
-        flash('error', 'Le nouveau mot de passe doit faire au moins 8 caractères.');
-    } elseif ($new_password !== $confirm_password) {
-        flash('error', 'La confirmation ne correspond pas au nouveau mot de passe.');
+        form_failed('Le nouveau mot de passe doit faire au moins 8 caractères.');
+    } elseif ($new_password !== ($_POST['confirm_password'] ?? '')) {
+        form_failed('La confirmation ne correspond pas au nouveau mot de passe.');
     } else {
-        global $db;
-        $hash = password_hash($new_password, PASSWORD_BCRYPT);
-        $req = $db->prepare("UPDATE admin SET password = :password WHERE id_admin = :id");
-        $req->execute(['password' => $hash, 'id' => $admin->id_admin]);
-        flash('success', 'Mot de passe mis à jour.');
+        save_row('admin', 'id_admin', $_SESSION['admin_id'], ['password' => password_hash($new_password, PASSWORD_BCRYPT)]);
+        flash('success', 'Mot de passe changé.');
+        redirect_to('views_account');
     }
-    header('Location: index.php?page=views_account');
-    exit;
 }

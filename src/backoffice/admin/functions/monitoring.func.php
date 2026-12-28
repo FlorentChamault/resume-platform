@@ -1,4 +1,5 @@
 <?php
+if (!defined('BO_ENTRY')) { http_response_code(404); exit; }
 
 function get_visit_stats()
 {
@@ -39,7 +40,7 @@ function get_visits_per_day($days = 30)
     $counts = [];
     for ($i = $days - 1; $i >= 0; $i--) {
         $day = date('Y-m-d', strtotime("-$i days"));
-        $labels[] = date('d/m', strtotime($day));
+        $labels[] = $day;
         $counts[] = $byDay[$day] ?? 0;
     }
 
@@ -127,7 +128,7 @@ function get_login_attempts_per_day($days = 30)
     $failed = [];
     for ($i = $days - 1; $i >= 0; $i--) {
         $day = date('Y-m-d', strtotime("-$i days"));
-        $labels[] = date('d/m', strtotime($day));
+        $labels[] = $day;
         $success[] = $byDay[$day]['success'] ?? 0;
         $failed[] = $byDay[$day]['failed'] ?? 0;
     }
@@ -172,4 +173,28 @@ function get_recent_visits($limit = 100)
     }
 
     return $visits;
+}
+
+// ============================================================
+// Blocage d'adresses
+// ============================================================
+
+if (isset($_POST['block_ip'])) {
+    $ip = post('ip');
+    if (!filter_var($ip, FILTER_VALIDATE_IP)) {
+        form_failed('Adresse IP invalide.');
+    } elseif ($ip === get_client_ip()) {
+        // Elle bloquerait aussi la prochaine connexion au bo.
+        form_failed("C'est ton adresse actuelle : la bloquer t'empêcherait de te reconnecter.");
+    } else {
+        autoblock_ip($ip, 'Bloquée à la main');
+        flash('success', "Adresse $ip bloquée.");
+        redirect_to('monitoring');
+    }
+}
+
+if (isset($_POST['unblock_ip'])) {
+    $db->prepare("DELETE FROM blocked_ips WHERE ip = :ip")->execute(['ip' => post('ip')]);
+    flash('success', 'Adresse débloquée.');
+    redirect_to('monitoring');
 }

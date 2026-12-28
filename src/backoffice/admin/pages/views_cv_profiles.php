@@ -1,65 +1,42 @@
-<?php $profiles = get_all_cv_profiles(); ?>
-<div class="col-xl-12">
-<div class="card shadow p-4 mb-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="m-0">CV Profiles</h4>
-        <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addCvProfile">+ Add profile</button>
-    </div>
-    <p class="text-muted small">Un profil permet de composer une version ciblée du CV
-    (ex: "DevOps", "Photographie") en cochant les expériences/formations/compétences/projets
-    à y faire apparaître, depuis chacun de leurs formulaires.</p>
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Nom</th>
-                <th>URL</th>
-                <th>Statut</th>
-                <th>Order</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($profiles as $profile): ?>
-            <tr id="cv_profile_<?= $profile->id_profile ?>">
-                <td><?= htmlspecialchars($profile->name) ?></td>
-                <td><code>?profile=<?= htmlspecialchars($profile->slug) ?></code></td>
-                <td><?= $profile->enabled ? '<span class="badge bg-success">Activé</span>' : '<span class="badge bg-secondary">Désactivé</span>' ?></td>
-                <td><?= $profile->sort_order ?></td>
-                <td>
-                    <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#editCvProfile<?= $profile->id_profile ?>">Edit</button>
-                    <button type="button" class="btn btn-outline-danger delete_cv_profile" data-id="<?= $profile->id_profile ?>">Delete</button>
-                </td>
-            </tr>
-            <?php endforeach; ?>
-        </tbody>
-    </table>
-</div>
-</div>
-
 <?php
-$item = null;
-$modal_id = 'addCvProfile';
-include '_cv_profile_form.php';
+if (!defined('BO_ENTRY')) { http_response_code(404); exit; }
 
-foreach ($profiles as $profile) {
-    $item = $profile;
-    $modal_id = 'editCvProfile' . $profile->id_profile;
-    include '_cv_profile_form.php';
+$profiles = get_all_cv_profiles();
+$is_new = isset($_GET['new']);
+$item = $is_new ? null : pick_item($profiles, 'id_profile');
+
+$rows = [];
+foreach ($profiles as $x) {
+    $rows[] = [
+        'id' => (int) $x->id_profile, 'title' => $x->name, 'sub' => '?profile=' . $x->slug,
+        'right' => $x->enabled ? '' : 'Désactivée', 'right2' => plural((int) $x->item_count, 'élément', 'éléments'),
+    ];
 }
-?>
+list_pane('views_cv_profiles', $rows, $item ? (int) $item->id_profile : null, ['add' => url_to('views_cv_profiles', ['new' => 1]), 'empty' => 'Aucune version pour le moment.']);
 
-<script>
-document.querySelectorAll('.delete_cv_profile').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-        if (!confirm('Delete this CV profile? Les items qui y étaient rattachés ne seront plus filtrés dessus.')) return;
-        var id = btn.dataset.id;
-        fetch('ajax/delete_cv_profile.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: 'id=' + encodeURIComponent(id)
-        }).then(function (res) {
-            if (res.ok) document.getElementById('cv_profile_' + id).remove();
-        });
-    });
-});
-</script>
+if (!$item && !$is_new) {
+    detail_empty('views_cv_profiles', 'Une version est un CV filtré, avec sa propre adresse. Ajoute-en une.');
+    return;
+}
+
+detail_open($item->name ?? 'Ajouter une version', '', 'views_cv_profiles');
+if ($item && $item->enabled): ?>
+<div class="act">
+<a class="s" href="<?= e(cv_url('/', ['profile' => $item->slug, 'admin_preview' => 1])) ?>" target="_blank" rel="noopener">Voir en ligne</a>
+<a class="s" href="<?= e(cv_url('/export.php', ['profile' => $item->slug])) ?>" target="_blank" rel="noopener">Télécharger le PDF</a>
+</div>
+<?php endif;
+form_open('save_cv_profile', ($item ? ['id_profile' => $item->id_profile] : []) + ['has_items' => 1]);
+field('Nom', 'name', $item->name ?? '', ['required' => true, 'max' => 100, 'placeholder' => 'DevOps',
+    'help' => $item ? 'Adresse : ' . cv_url('/', ['profile' => $item->slug]) . "\nElle change si tu changes le nom." : null]);
+field("Ordre d'affichage", 'sort_order', $item->sort_order ?? 0, ['type' => 'number']);
+check_field('Version accessible en ligne', 'enabled', $item->enabled ?? true);
+$items = $item ? get_cv_profile_items($item->id_profile) : [];
+foreach (get_cv_profile_choices() as $type => [$legend, $options]) {
+    if ($options) {
+        checks_field($legend, "items_$type", $options, $items[$type] ?? []);
+    }
+}
+form_close($item ? 'Enregistrer' : 'Ajouter', $item ? null : url_to('views_cv_profiles'),
+    $item ? ['type' => 'cv_profile', 'id' => $item->id_profile, 'question' => "Supprimer « $item->name » ?", 'detail' => 'Son adresse ne fonctionnera plus. Les expériences et compétences restent dans ton CV complet.'] : null);
+detail_close();

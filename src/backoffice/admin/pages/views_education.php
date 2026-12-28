@@ -1,67 +1,29 @@
 <?php
+if (!defined('BO_ENTRY')) { http_response_code(404); exit; }
+
 $educations = get_educations();
-$all_profiles = get_all_cv_profiles();
-?>
-<div class="col-xl-12 col-lg-12">
-    <div class="card shadow mb-4">
-        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-            <h6 class="m-0 font-weight-bold text-primary">Educations</h6>
-            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addEducation">+ Add education</button>
-        </div>
-        <div class="card-body">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Diploma</th>
-                        <th>School</th>
-                        <th>Start</th>
-                        <th>End</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($educations as $education): ?>
-                    <tr id="education_<?= $education->id_class ?>">
-                        <td><?= htmlspecialchars($education->class_title) ?></td>
-                        <td><?= htmlspecialchars($education->school_name) ?></td>
-                        <td><?= htmlspecialchars($education->start_date_class) ?></td>
-                        <td><?= htmlspecialchars($education->end_date_class) ?></td>
-                        <td>
-                            <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#editEducation<?= $education->id_class ?>">Edit</button>
-                            <button type="button" class="btn btn-outline-danger delete_education" data-id="<?= $education->id_class ?>">Delete</button>
-                        </td>
-                    </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div>
+$is_new = isset($_GET['new']);
+$item = $is_new ? null : pick_item($educations, 'id_class');
 
-<?php
-$item = null;
-$modal_id = 'addEducation';
-include '_education_form.php';
-
-foreach ($educations as $education) {
-    $item = $education;
-    $modal_id = 'editEducation' . $education->id_class;
-    include '_education_form.php';
+$rows = [];
+foreach ($educations as $x) {
+    $rows[] = ['id' => (int) $x->id_class, 'title' => $x->class_title, 'sub' => $x->school_name, 'right2' => $x->end_date_class ?: $x->start_date_class];
 }
-?>
+list_pane('views_education', $rows, $item ? (int) $item->id_class : null, ['add' => url_to('views_education', ['new' => 1]), 'empty' => 'Aucune formation pour le moment.']);
 
-<script>
-document.querySelectorAll('.delete_education').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-        if (!confirm('Supprimer cette formation ?')) return;
-        var id = btn.dataset.id;
-        fetch('ajax/delete_education.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: 'id=' + encodeURIComponent(id)
-        }).then(function (res) {
-            if (res.ok) document.getElementById('education_' + id).remove();
-        });
-    });
-});
-</script>
+if (!$item && !$is_new) {
+    detail_empty('views_education', 'Ajoute ta première formation.');
+    return;
+}
+
+detail_open($item->class_title ?? 'Ajouter une formation', '', 'views_education');
+form_open('save_education', $item ? ['id_class' => $item->id_class] : []);
+field('Diplôme', 'class_title', $item->class_title ?? '', ['required' => true, 'max' => 255]);
+field('École', 'school_name', $item->school_name ?? '', ['required' => true, 'max' => 255]);
+// Bornes du type YEAR de la base.
+field('Année de début', 'start_date_class', $item->start_date_class ?? '', ['type' => 'number', 'attrs' => 'min="1901" max="2155"']);
+field('Année de fin', 'end_date_class', $item->end_date_class ?? '', ['type' => 'number', 'attrs' => 'min="1901" max="2155"']);
+cv_profiles_field('education', $item->id_class ?? null);
+form_close($item ? 'Enregistrer' : 'Ajouter', $item ? null : url_to('views_education'),
+    $item ? ['type' => 'education', 'id' => $item->id_class, 'question' => "Supprimer « $item->class_title » ?"] : null);
+detail_close();

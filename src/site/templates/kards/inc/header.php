@@ -8,7 +8,6 @@
    <!--- basic page needs
    ================================================== -->
    <meta charset="utf-8">
-	<?php include __DIR__ . '/../../../inc/site-head-meta.php'; ?>
 
    <!-- mobile specific metas
    ================================================== -->
@@ -21,6 +20,10 @@
    <link rel="stylesheet" href="/templates/kards/css/vendor.css">
    <link rel="stylesheet" href="/templates/kards/css/font-awesome/css/font-awesome.min.css">
    <link rel="stylesheet" href="/templates/kards/css/custom.css?v=<?= @filemtime(__DIR__ . '/../css/custom.css') ?: time() ?>">
+
+   <!-- Titre, SEO et couleurs du bo : après custom.css, qui redéfinit les
+        mêmes variables et annulerait sinon les couleurs enregistrées. -->
+	<?php include __DIR__ . '/../../../inc/site-head-meta.php'; ?>
 
    <!-- script
    ================================================== -->

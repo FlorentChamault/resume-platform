@@ -1,4 +1,5 @@
 <?php
+if (!defined('BO_ENTRY')) { http_response_code(404); exit; }
 
 // Vérifie l'email/mot de passe contre la table admin. Le hash stocké est
 // historiquement du SHA1 (legacy) ; on migre silencieusement vers bcrypt
@@ -138,13 +139,32 @@ function maybe_autoblock_login_ip($ip)
     }
 }
 
-// Garde pour les points d'entrée directs (admin/ajax/*.php) qui
+// Garde pour les points d'entrée directs (admin/search.php) qui
 // bypassent le routing de admin/index.php.
 function require_login()
 {
+    require_same_origin();
     if (empty($_SESSION['admin_id'])) {
         http_response_code(401);
         exit('Unauthorized');
+    }
+}
+
+// Protection CSRF : les navigateurs joignent Origin à tout POST. S'il ne
+// désigne pas le bo, la requête vient d'un autre site (y compris
+// cv.example.com, que SameSite=Lax laisserait passer). Le cookie seul ne
+// suffit donc pas. quick_add_job.php n'appelle pas cette garde : recevoir un
+// POST d'un autre site est son rôle, et il ne fait que préremplir un formulaire.
+function require_same_origin()
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_SERVER['HTTP_ORIGIN'])) {
+        return;
+    }
+    $origin = parse_url($_SERVER['HTTP_ORIGIN']);
+    $host = ($origin['host'] ?? '') . (isset($origin['port']) ? ':' . $origin['port'] : '');
+    if ($host === '' || strcasecmp($host, $_SERVER['HTTP_HOST'] ?? '') !== 0) {
+        http_response_code(403);
+        exit('Requête refusée : elle ne vient pas du back-office.');
     }
 }
 
